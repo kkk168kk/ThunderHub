@@ -210,6 +210,24 @@
   </div>
 </div>
 
+<!-- 分类命名弹层（重命名 / 新建） -->
+<div class="modal-veil" id="catVeil" hidden>
+  <div class="modal cat-modal" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal-stamp" id="catModalStamp" aria-hidden="true">分类</div>
+    <h2 id="catModalTitle">重命名分类</h2>
+    <p class="modal-sub" id="catModalSub"></p>
+    <label class="field">
+      <span class="field-label" id="catFieldLabel">分类名称</span>
+      <input id="catNameInput" type="text" placeholder="分类名…" autocomplete="off" spellcheck="false">
+    </label>
+    <div class="modal-error" id="catModalError" hidden></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="catCancelBtn" type="button" data-i18n="cancel">取消</button>
+      <button class="btn-solid" id="catConfirmBtn" type="button">保存</button>
+    </div>
+  </div>
+</div>
+
 <!-- 新手引导 -->
 <div class="tour-overlay" id="tourOverlay" hidden>
   <div class="tour-hole" id="tourHole" hidden></div>

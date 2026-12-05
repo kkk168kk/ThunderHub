@@ -1,0 +1,333 @@
+{
+  "generated_at": "2026-12-05T22:54:03",
+  "started_at": "2026-12-05 22:53:58",
+  "duration_s": 5.2,
+  "command": "python tests/api_acceptance.py",
+  "checks": [
+    {
+      "name": "export.export_ok",
+      "status": "pass",
+      "detail": "status=200 body={'ok': True, 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-z619u3x6\\\\export.json'} exists=True"
+    },
+    {
+      "name": "export.payload_app",
+      "status": "pass",
+      "detail": " got='ThunderHub' want='ThunderHub'"
+    },
+    {
+      "name": "export.payload_version",
+      "status": "pass",
+      "detail": " got=1 want=1"
+    },
+    {
+      "name": "export.payload_items",
+      "status": "pass",
+      "detail": "items=[{'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-z619u3x6\\\\probe.bat', 'kind': 'script', 'cat': 'c1', 'added': 1700000000}, {'id': 'i2', 'name': 'Windows 文件夹', 'path': 'C:\\\\Windows', 'kind': 'folder', 'cat': 'c1', 'added': 1700000001}, {'id': 'i3', 'name': '示例网址', 'path': 'https://example.com', 'kind': 'link', 'cat': 'c2', 'added': 1700000002}]"
+    },
+    {
+      "name": "export.payload_cats",
+      "status": "pass",
+      "detail": "cats=[{'id': 'default', 'name': '常用'}, {'id': 'c1', 'name': '工作'}, {'id': 'c2', 'name': 'AI 工具'}]"
+    },
+    {
+      "name": "import.roundtrip_ok",
+      "status": "pass",
+      "detail": "status=200 body={'ok': True, 'items': 3, 'cats': 3}"
+    },
+    {
+      "name": "import.bak_is_pre_import",
+      "status": "pass",
+      "detail": "bak_items=4 pre_items=4"
+    },
+    {
+      "name": "import.persist_after_restart",
+      "status": "pass",
+      "detail": "items=3 cats=3"
+    },
+    {
+      "name": "import.no_default_added",
+      "status": "pass",
+      "detail": "cats=[{'id': 'default', 'name': '常用'}, {'id': 'cx', 'name': '自定义'}]"
+    },
+    {
+      "name": "import.bad_file",
+      "status": "pass",
+      "detail": "status=200 body={'ok': False, 'error': 'bad_file'}"
+    },
+    {
+      "name": "import.cancel_open",
+      "status": "pass",
+      "detail": "body={'ok': False, 'cancelled': True}"
+    },
+    {
+      "name": "export.cancel_save",
+      "status": "pass",
+      "detail": "body={'ok': False, 'cancelled': True} exists=False"
+    },
+    {
+      "name": "set_cat.move",
+      "status": "pass",
+      "detail": "item={'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-z619u3x6\\\\probe.bat', 'kind': 'script', 'cat': 'c2', 'added': 1700000000}"
+    },
+    {
+      "name": "set_cat.unknown_fallback_default",
+      "status": "pass",
+      "detail": " got='default' want='default'"
+    },
+    {
+      "name": "set_cat.missing_id_noop",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "cats_delete.moves_items",
+      "status": "pass",
+      "detail": "cats=['default', 'c2'] items=[('i1', 'default'), ('i2', 'default'), ('i3', 'c2')]"
+    },
+    {
+      "name": "cats_delete.default_protected",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "cats_delete.unknown_noop",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "cats_order.order",
+      "status": "pass",
+      "detail": " got=['default', 'c2', 'c1'] want=['default', 'c2', 'c1']"
+    },
+    {
+      "name": "cats_color.persist",
+      "status": "pass",
+      "detail": " got='#ff6a00' want='#ff6a00'"
+    },
+    {
+      "name": "cats_order.persist_after_restart",
+      "status": "pass",
+      "detail": " got=['default', 'c2', 'c1'] want=['default', 'c2', 'c1']"
+    },
+    {
+      "name": "cats_rename.ok",
+      "status": "pass",
+      "detail": " got='Work' want='Work'"
+    },
+    {
+      "name": "cats_rename.empty_rejected",
+      "status": "pass",
+      "detail": "body={'ok': False, 'error': 'invalid_name'}"
+    },
+    {
+      "name": "cats_rename.default_rejected",
+      "status": "pass",
+      "detail": "body={'ok': False, 'error': 'invalid_name'}"
+    },
+    {
+      "name": "cats_rename.unknown_rejected",
+      "status": "pass",
+      "detail": "body={'ok': False, 'error': 'not_found'}"
+    },
+    {
+      "name": "items_order.order",
+      "status": "pass",
+      "detail": " got=['i3', 'i2', 'i1'] want=['i3', 'i2', 'i1']"
+    },
+    {
+      "name": "items_order.persist_after_restart",
+      "status": "pass",
+      "detail": " got=['i3', 'i2', 'i1'] want=['i3', 'i2', 'i1']"
+    },
+    {
+      "name": "settings.write_ok",
+      "status": "pass",
+      "detail": "status=200 body={'start_hidden': True, 'hotkey': False, 'close_action': 'quit', 'lang': 'en', 'onboarded': True, 'hotkey_combo': 'ctrl+shift+k'}"
+    },
+    {
+      "name": "settings.persist_after_restart",
+      "status": "pass",
+      "detail": "settings={'start_hidden': True, 'hotkey': False, 'close_action': 'quit', 'lang': 'en', 'onboarded': True, 'hotkey_combo': 'ctrl+shift+k'}"
+    },
+    {
+      "name": "settings.autostart_field",
+      "status": "pass",
+      "detail": "autostart=False"
+    },
+    {
+      "name": "settings.invalid_combo_rejected",
+      "status": "pass",
+      "detail": " got='ctrl+shift+k' want='ctrl+shift+k'"
+    },
+    {
+      "name": "settings.valid_combo_accepted",
+      "status": "pass",
+      "detail": " got='alt+space' want='alt+space'"
+    },
+    {
+      "name": "combo_to_vk.alt+d",
+      "status": "pass",
+      "detail": " got=(16385, 68) want=(16385, 68)"
+    },
+    {
+      "name": "combo_to_vk.ctrl+shift+k",
+      "status": "pass",
+      "detail": " got=(16390, 75) want=(16390, 75)"
+    },
+    {
+      "name": "combo_to_vk.ctrl+alt+f5",
+      "status": "pass",
+      "detail": " got=(16387, 116) want=(16387, 116)"
+    },
+    {
+      "name": "combo_to_vk.alt+space",
+      "status": "pass",
+      "detail": " got=(16385, 32) want=(16385, 32)"
+    },
+    {
+      "name": "combo_to_vk.ctrl+up",
+      "status": "pass",
+      "detail": " got=(16386, 38) want=(16386, 38)"
+    },
+    {
+      "name": "combo_to_vk.control+d",
+      "status": "pass",
+      "detail": " got=(16386, 68) want=(16386, 68)"
+    },
+    {
+      "name": "combo_to_vk.ctrl+f12",
+      "status": "pass",
+      "detail": " got=(16386, 123) want=(16386, 123)"
+    },
+    {
+      "name": "combo_to_vk.shift+enter",
+      "status": "pass",
+      "detail": " got=(16388, 13) want=(16388, 13)"
+    },
+    {
+      "name": "combo_to_vk.invalid.d",
+      "status": "pass",
+      "detail": "combo_to_vk('d')=None"
+    },
+    {
+      "name": "combo_to_vk.invalid.ctrl",
+      "status": "pass",
+      "detail": "combo_to_vk('ctrl')=None"
+    },
+    {
+      "name": "combo_to_vk.invalid.ctrl+shift+??",
+      "status": "pass",
+      "detail": "combo_to_vk('ctrl+shift+??')=None"
+    },
+    {
+      "name": "combo_to_vk.invalid.empty",
+      "status": "pass",
+      "detail": "combo_to_vk('')=None"
+    },
+    {
+      "name": "combo_to_vk.invalid.alt+",
+      "status": "pass",
+      "detail": "combo_to_vk('alt+')=None"
+    },
+    {
+      "name": "icon_cache_path.md5",
+      "status": "pass",
+      "detail": " got='89be9bf79e9232bf66bef89c3dd8c891.png' want='89be9bf79e9232bf66bef89c3dd8c891.png'"
+    },
+    {
+      "name": "extract_icon.missing_returns_none",
+      "status": "pass",
+      "detail": ""
+    },
+    {
+      "name": "default_item_name.url_slash",
+      "status": "pass",
+      "detail": " got='example.com' want='example.com'"
+    },
+    {
+      "name": "default_item_name.drive_root",
+      "status": "pass",
+      "detail": " got='C:' want='C:'"
+    },
+    {
+      "name": "default_item_name.folder",
+      "status": "pass",
+      "detail": " got='Windows' want='Windows'"
+    },
+    {
+      "name": "detect_kind.example.com",
+      "status": "pass",
+      "detail": " got='link' want='link'"
+    },
+    {
+      "name": "detect_kind.Windows",
+      "status": "pass",
+      "detail": " got='folder' want='folder'"
+    },
+    {
+      "name": "detect_kind.notepad.exe",
+      "status": "pass",
+      "detail": " got='app' want='app'"
+    },
+    {
+      "name": "detect_kind.probe.bat",
+      "status": "pass",
+      "detail": " got='script' want='script'"
+    },
+    {
+      "name": "detect_kind.readme.txt",
+      "status": "pass",
+      "detail": " got='file' want='file'"
+    },
+    {
+      "name": "http.icon_missing_404",
+      "status": "pass",
+      "detail": " got=404 want=404"
+    },
+    {
+      "name": "http.launch_missing_404",
+      "status": "pass",
+      "detail": "status=404 body={'ok': False, 'error': 'not found'}"
+    },
+    {
+      "name": "http.unknown_route_404",
+      "status": "pass",
+      "detail": "status=404 body={'ok': False}"
+    },
+    {
+      "name": "http.launch_bad_path_500",
+      "status": "pass",
+      "detail": "status=500 body={'ok': False, 'error': \"[WinError 2] 系统找不到指定的文件。: 'C:\\\\\\\\__nope__\\\\\\\\none.exe'\"}"
+    }
+  ],
+  "summary": {
+    "total": 59,
+    "pass": 59,
+    "fail": 0
+  },
+  "repo_before": {
+    "server.py": "CA985C0A99DCB4766B855D6AC3921A768B824A98ABD06DBEF48D0DE98900E33B",
+    "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
+    "README.md": "2C966700A4B047AF0402BEF29FC488BCBDABDEC8EBBC7A1D979D0DC0A9AA736F",
+    "README_EN.md": "A86D84FD793F90369DAC24ED67C532819EDD8AB1B4F0658781424354D0F06203",
+    "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
+    "app/app.js": "245FCBCED07C482DBA49651DDBFFC1643A586CBB6BD1081845086E7CA5F605B2",
+    "app/index.html": "9FB256DB9C0292C7864CC23710E81CBAC9C88EED8B0440F14AC07B1F26C62DAA",
+    "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
+    "docs/qa/acceptance-criteria.md": "7D4E66EFF1DB8657BF6DC0066306738EC95D6F7430D51D7BB3648DC04FD78F57"
+  },
+  "repo_after": {
+    "server.py": "CA985C0A99DCB4766B855D6AC3921A768B824A98ABD06DBEF48D0DE98900E33B",
+    "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
+    "README.md": "2C966700A4B047AF0402BEF29FC488BCBDABDEC8EBBC7A1D979D0DC0A9AA736F",
+    "README_EN.md": "A86D84FD793F90369DAC24ED67C532819EDD8AB1B4F0658781424354D0F06203",
+    "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
+    "app/app.js": "245FCBCED07C482DBA49651DDBFFC1643A586CBB6BD1081845086E7CA5F605B2",
+    "app/index.html": "9FB256DB9C0292C7864CC23710E81CBAC9C88EED8B0440F14AC07B1F26C62DAA",
+    "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
+    "docs/qa/acceptance-criteria.md": "7D4E66EFF1DB8657BF6DC0066306738EC95D6F7430D51D7BB3648DC04FD78F57"
+  },
+  "repo_changed": [],
+  "error": "",
+  "verdict": "PASS"
+}

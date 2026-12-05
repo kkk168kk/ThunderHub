@@ -105,10 +105,35 @@ def detect_kind(path):
     return "file"
 
 
+def default_item_name(path):
+    """从路径/网址推导可读名称。
+
+    basename("https://example.com/") 为空、目录路径也得不出文件名，
+    因此网址取域名，本地路径先去掉结尾的分隔符再取文件名。
+    """
+    p = (path or "").strip().strip('"')
+    if not p:
+        return ""
+    if p.lower().startswith(("http://", "https://")):
+        try:
+            host = urlparse(p).hostname or ""
+        except ValueError:
+            host = ""
+        return host or p.split("//", 1)[-1].split("/", 1)[0] or p
+    base = os.path.basename(p.rstrip("\\/"))
+    stem = os.path.splitext(base)[0]
+    if stem:
+        return stem
+    drive = re.match(r"^([a-zA-Z]):", p)
+    if drive:
+        return drive.group(1) + ":"
+    return base or p
+
+
 def new_item(name, path, cat="default"):
     return {
         "id": hashlib.md5(f"{path}{time.time()}".encode("utf-8")).hexdigest()[:10],
-        "name": name.strip() or os.path.splitext(os.path.basename(path.strip().strip('"')))[0],
+        "name": name.strip() or default_item_name(path),
         "path": path.strip().strip('"'),
         "kind": detect_kind(path),
         "cat": cat or "default",
@@ -149,6 +174,247 @@ def save_setting(key, value):
     st = data.setdefault("settings", dict(DEFAULT_SETTINGS))
     st[key] = value
     save_data(data)
+
+
+# ---------- 窗口位置记忆（保存 / 恢复共用校验，纯函数便于单测） ----------
+MIN_WIN_W = 500              # 记忆尺寸下限，小于此值视为无效
+MIN_WIN_H = 400
+DEFAULT_WIN_W = 1040
+DEFAULT_WIN_H = 680
+WIN_MINIMIZED_SENTINEL = -20000  # 最小化时 Windows 给出 -21333 / -32000 之类的哨兵坐标
+MIN_VISIBLE_RATIO = 0.25         # 窗口至少 25% 面积落在某块显示器工作区内才算可见
+
+
+def _as_int(value):
+    """宽容地转 int；None/非法值返回 None（坐标可能来自 pywebview 的 float）。"""
+    try:
+        if isinstance(value, bool):
+            return int(value)
+        return int(round(float(value)))
+    except (TypeError, ValueError):
+        return None
+
+
+def _norm_area(area):
+    """把 {"x","y","w","h"} 或 (x, y, w, h) 规范成 dict；非法返回 None。"""
+    if isinstance(area, dict):
+        x, y = _as_int(area.get("x")), _as_int(area.get("y"))
+        w, h = _as_int(area.get("w")), _as_int(area.get("h"))
+    else:
+        try:
+            x, y, w, h = (_as_int(v) for v in area[:4])
+        except Exception:
+            return None
+    if None in (x, y, w, h) or w <= 0 or h <= 0:
+        return None
+    return {"x": x, "y": y, "w": w, "h": h}
+
+
+def _fallback_work_area():
+    """主屏工作区（扣掉任务栏）：系统调用失败时退回 1920x1080。"""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        rc = wintypes.RECT()
+        if ctypes.windll.user32.SystemParametersInfoW(0x0030, 0, ctypes.byref(rc), 0):
+            w, h = rc.right - rc.left, rc.bottom - rc.top
+            if w > 0 and h > 0:
+                return {"x": rc.left, "y": rc.top, "w": w, "h": h}
+    except Exception:
+        pass
+    return {"x": 0, "y": 0, "w": 1920, "h": 1080}
+
+
+def _dpi_scale():
+    """系统 DPI 缩放系数（96 DPI = 1.0）。
+
+    pywebview 的 Window.x/y、width/height 以及 moved/resized 事件给的是逻辑像素，
+    而 Win32 枚举到的显示器工作区是物理像素；两者必须先统一到同一坐标空间，
+    否则在 150% 缩放下会把合法位置误判成屏幕外（或反过来放过屏幕外坐标）。
+    """
+    try:
+        import ctypes
+        u = ctypes.windll.user32
+        g = ctypes.windll.gdi32
+        dc = u.GetDC(0)
+        if dc:
+            dpi = g.GetDeviceCaps(dc, 88)  # LOGPIXELSX
+            u.ReleaseDC(0, dc)
+            if dpi and dpi > 0:
+                return dpi / 96.0
+    except Exception:
+        pass
+    return 1.0
+
+
+def _to_logical_area(a):
+    scale = _dpi_scale()
+    return {
+        "x": int(round(a["x"] / scale)),
+        "y": int(round(a["y"] / scale)),
+        "w": int(round(a["w"] / scale)),
+        "h": int(round(a["h"] / scale)),
+    }
+
+
+def screen_work_areas():
+    """当前所有显示器的工作区列表（主屏在首位，逻辑像素）。
+
+    坐标空间与 pywebview 的窗口坐标/尺寸一致（已按系统 DPI 缩放换算）。
+    多屏时副屏可能位于负坐标（左侧扩展屏），因此只能用工作区矩形判断，
+    不能简单地要求 x/y >= 0。
+    """
+    primary, others = [], []
+    try:
+        import ctypes
+        from ctypes import wintypes
+
+        class MONITORINFO(ctypes.Structure):
+            _fields_ = [
+                ("cbSize", wintypes.DWORD),
+                ("rcMonitor", wintypes.RECT),
+                ("rcWork", wintypes.RECT),
+                ("dwFlags", wintypes.DWORD),
+            ]
+
+        user32 = ctypes.windll.user32
+        user32.GetMonitorInfoW.argtypes = [ctypes.c_void_p, ctypes.POINTER(MONITORINFO)]
+        user32.GetMonitorInfoW.restype = wintypes.BOOL
+        user32.EnumDisplayMonitors.argtypes = [
+            ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p, ctypes.c_void_p]
+        user32.EnumDisplayMonitors.restype = wintypes.BOOL
+
+        def _collect(hmon, hdc, lprc, lparam):
+            info = MONITORINFO()
+            info.cbSize = ctypes.sizeof(MONITORINFO)
+            if user32.GetMonitorInfoW(hmon, ctypes.byref(info)):
+                rc = info.rcWork
+                item = {"x": rc.left, "y": rc.top,
+                        "w": rc.right - rc.left, "h": rc.bottom - rc.top}
+                if item["w"] > 0 and item["h"] > 0:
+                    (primary if info.dwFlags & 1 else others).append(item)
+            return 1
+
+        proc = ctypes.WINFUNCTYPE(
+            ctypes.c_int, ctypes.c_void_p, ctypes.c_void_p,
+            ctypes.POINTER(wintypes.RECT), ctypes.c_void_p)(_collect)
+        user32.EnumDisplayMonitors(0, 0, ctypes.cast(proc, ctypes.c_void_p), 0)
+    except Exception:
+        primary, others = [], []
+    areas = primary + others
+    if not areas:
+        areas = [_fallback_work_area()]
+    return [_to_logical_area(a) for a in areas]
+
+
+def valid_win_rect(rect, areas=None, min_ratio=MIN_VISIBLE_RATIO):
+    """窗口矩形与任一显示器工作区的交集是否达到 min_ratio（默认 25%）。
+
+    纯函数：areas 不传才去查真实显示器，便于单元测试注入假的多屏布局。
+    """
+    if not isinstance(rect, dict):
+        return False
+    x, y = _as_int(rect.get("x")), _as_int(rect.get("y"))
+    w, h = _as_int(rect.get("w")), _as_int(rect.get("h"))
+    if None in (x, y, w, h) or w <= 0 or h <= 0:
+        return False
+    if areas is None:
+        areas = screen_work_areas()
+    area_total = float(w) * h
+    seen = 0.0
+    for raw in areas:
+        a = _norm_area(raw)
+        if not a:
+            continue
+        ix = min(x + w, a["x"] + a["w"]) - max(x, a["x"])
+        iy = min(y + h, a["y"] + a["h"]) - max(y, a["y"])
+        if ix > 0 and iy > 0:
+            seen += ix * iy
+            if seen >= area_total * min_ratio:
+                return True
+    return seen >= area_total * min_ratio
+
+
+def sanitize_win_rect(state, areas=None):
+    """清洗 settings.win：尺寸兜底，丢弃最小化哨兵坐标与屏幕外坐标。
+
+    保存与恢复都走这里，保证不会再写出 -21333 或把窗口恢复到屏外。
+    返回新 dict（可能不含 x/y，表示没有可用的位置记忆）。
+    """
+    src = state if isinstance(state, dict) else {}
+    out = dict(src)
+    w, h = _as_int(src.get("w")), _as_int(src.get("h"))
+    if w is None or w < MIN_WIN_W:
+        w = DEFAULT_WIN_W
+    if h is None or h < MIN_WIN_H:
+        h = DEFAULT_WIN_H
+    out["w"], out["h"] = w, h
+
+    x, y = _as_int(src.get("x")), _as_int(src.get("y"))
+    keep = (x is not None and y is not None
+            and x > WIN_MINIMIZED_SENTINEL and y > WIN_MINIMIZED_SENTINEL)
+    if keep:
+        keep = valid_win_rect({"x": x, "y": y, "w": w, "h": h}, areas)
+    if keep:
+        out["x"], out["y"] = x, y
+    else:
+        out.pop("x", None)
+        out.pop("y", None)
+    return out
+
+
+def center_win_rect(state=None, areas=None):
+    """返回在主屏工作区居中的窗口矩形（尺寸沿用合法化后的值）。"""
+    areas = [_norm_area(a) for a in (areas if areas is not None else screen_work_areas())]
+    areas = [a for a in areas if a] or [_fallback_work_area()]
+    src = state if isinstance(state, dict) else {}
+    w, h = _as_int(src.get("w")), _as_int(src.get("h"))
+    if w is None or w < MIN_WIN_W:
+        w = DEFAULT_WIN_W
+    if h is None or h < MIN_WIN_H:
+        h = DEFAULT_WIN_H
+    a = areas[0]
+    return {
+        "x": a["x"] + max(0, (a["w"] - w) // 2),
+        "y": a["y"] + max(0, (a["h"] - h) // 2),
+        "w": w,
+        "h": h,
+    }
+
+
+def resolve_win_rect(state=None, areas=None):
+    """恢复窗口时使用的最终矩形：合法坐标原样返回，否则居中到主屏。"""
+    areas = list(areas if areas is not None else screen_work_areas())
+    clean = sanitize_win_rect(state, areas)
+    if "x" in clean and "y" in clean:
+        return clean
+    centered = center_win_rect(clean, areas)
+    centered["w"], centered["h"] = clean["w"], clean["h"]
+    return centered
+
+
+def merge_win_event(state, updated, areas=None):
+    """把 moved / resized 事件合并进窗口记忆（保存侧专用纯函数）。
+
+    - 最小化哨兵、屏幕外坐标的事件被忽略，保留上一次合法位置；
+    - 尺寸事件照常更新，宽高由 sanitize_win_rect 做下限兜底。
+    """
+    st = dict(state) if isinstance(state, dict) else {}
+    incoming = {k: v for k, v in (updated or {}).items() if v is not None}
+    if ("x" in incoming) != ("y" in incoming):
+        incoming.pop("x", None)
+        incoming.pop("y", None)
+    if "x" in incoming and "y" in incoming:
+        probe = {
+            "x": incoming["x"], "y": incoming["y"],
+            "w": incoming.get("w", st.get("w", DEFAULT_WIN_W)),
+            "h": incoming.get("h", st.get("h", DEFAULT_WIN_H)),
+        }
+        if not valid_win_rect(probe, areas):
+            incoming.pop("x", None)
+            incoming.pop("y", None)
+    st.update(incoming)
+    return sanitize_win_rect(st, areas)
 
 
 def startup_link_path():
@@ -272,7 +538,7 @@ class Handler(BaseHTTPRequestHandler):
         self.wfile.write(data)
 
     def _json(self, obj, code=200):
-        self._send(json.dumps(obj, ensure_ascii=False))
+        self._send(json.dumps(obj, ensure_ascii=False), code=code)
 
     def _body(self):
         n = int(self.headers.get("Content-Length", 0))
@@ -322,6 +588,9 @@ class Handler(BaseHTTPRequestHandler):
         if u.path == "/api/shutdown":
             self._json({"ok": True})
             os._exit(0)
+        if u.path == "/api/detect":
+            p = str(body.get("path", "")).strip()
+            return self._json({"kind": detect_kind(p) if p else ""})
         if u.path == "/api/items":
             data = load_data()
             cat = body.get("cat") or "default"
@@ -339,9 +608,17 @@ class Handler(BaseHTTPRequestHandler):
             return self._json(cat)
         if u.path == "/api/cats/rename":
             data = load_data()
+            cid = body.get("id")
+            name = str(body.get("name", "")).strip()
+            if not cid or cid == "default" or not name:
+                return self._json({"ok": False, "error": "invalid_name"})
+            hit = False
             for c in data["cats"]:
-                if c["id"] == body.get("id") and c["id"] != "default":
-                    c["name"] = body.get("name", c["name"]).strip() or c["name"]
+                if c["id"] == cid and c["id"] != "default":
+                    c["name"] = name
+                    hit = True
+            if not hit:
+                return self._json({"ok": False, "error": "not_found"})
             save_data(data)
             return self._json({"ok": True})
         if u.path == "/api/cats/color":
@@ -901,10 +1178,8 @@ def main():
 def _run_webview(url):
     settings = load_settings()
     win_state = settings.get("win") or {}
-    w = int(win_state.get("w", 1040))
-    h = int(win_state.get("h", 680))
-    if w < 500 or h < 400:
-        w, h = 1040, 680
+    initial = sanitize_win_rect(win_state)   # 尺寸兜底，并丢弃最小化哨兵/屏外坐标
+    w, h = initial["w"], initial["h"]
     api = JsApi()
     win = webview.create_window(
         WIN_TITLE, url,
@@ -915,22 +1190,27 @@ def _run_webview(url):
     )
     api._win = win
 
-    # 位置在启动后再恢复（create_window 传 x/y 会把窗口挤成细条）
-    wx, wy = win_state.get("x"), win_state.get("y")
-    if wx is not None and wy is not None:
-        def _restore_pos():
-            try:
-                win.move(int(wx), int(wy))
-            except Exception:
-                pass
-        win.events.loaded += _restore_pos
+    # 位置在启动后再恢复（create_window 传 x/y 会把窗口挤成细条）；
+    # 坐标不合法（最小化哨兵 / 屏幕外 / 显示器已拔掉）时居中到主屏。
+    target = resolve_win_rect(win_state)
+
+    def _restore_pos():
+        try:
+            win.move(int(target["x"]), int(target["y"]))
+        except Exception:
+            pass
+    win.events.loaded += _restore_pos
 
     # 窗口尺寸 / 位置记忆（0.8s 防抖）
     _save_timer = [None]
+    # 防抖窗口内可能有 moved + resized 多个事件，必须在内存里累积，
+    # 否则后一个事件从磁盘重读会丢掉前一个事件刚拿到的坐标/尺寸。
+    _win_cache = {"state": sanitize_win_rect(win_state)}
 
     def _schedule_save(**kw):
-        st = load_settings().get("win") or {}
-        st.update({k: v for k, v in kw.items() if v is not None})
+        # 保存侧统一走 merge_win_event：过滤最小化哨兵与屏外坐标，宽高走下限规则
+        _win_cache["state"] = merge_win_event(_win_cache["state"], kw)
+        st = dict(_win_cache["state"])
 
         def _do():
             data = load_data()

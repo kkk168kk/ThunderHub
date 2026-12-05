@@ -105,6 +105,15 @@
       cat_menu_rename: "重命名分类",
       cat_menu_del: "删除分类",
       cat_menu_color: "换个颜色",
+      cat_stamp: "分类",
+      cat_field_name: "分类名称",
+      cat_modal_rename_sub: "改个新名字，卡片归属不变。",
+      cat_modal_new_sub: "新建一个分类，之后把卡片拖进去。",
+      cat_save: "保存",
+      cat_create: "创建",
+      err_cat_name: "分类名不能为空。",
+      err_cat_rename: "重命名失败，请重试。",
+      err_cat_create: "新建分类失败，请重试。",
       hint_newcat: "新建分类",
       set_data: "数据",
       set_data_d: "导出备份，或从备份文件恢复分类和收藏",
@@ -200,6 +209,15 @@
       cat_menu_rename: "Rename category",
       cat_menu_del: "Delete category",
       cat_menu_color: "Recolor",
+      cat_stamp: "CATEGORY",
+      cat_field_name: "Category name",
+      cat_modal_rename_sub: "Pick a new name — cards stay where they are.",
+      cat_modal_new_sub: "Create a category, then drag cards into it.",
+      cat_save: "Save",
+      cat_create: "Create",
+      err_cat_name: "Category name can't be empty.",
+      err_cat_rename: "Rename failed — please try again.",
+      err_cat_create: "Couldn't create the category — please try again.",
       hint_newcat: "New category",
       set_data: "Data",
       set_data_d: "Export a backup, or restore categories and items from one",
@@ -227,6 +245,9 @@
   const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
   const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
+  /* 接口统一返回 JSON：错误响应可能带 4xx/5xx 状态码（如 /api/icon 404、
+     /api/launch 500），调用方以 body.ok 判定，这里不因 HTTP 状态码抛错；
+     极端情况下返回非 JSON 时兜底成 {ok:false}，避免 unhandled rejection。 */
   const api = async (url, body) => {
     const opt = body === undefined ? {} : {
       method: "POST",
@@ -234,7 +255,11 @@
       body: JSON.stringify(body),
     };
     const r = await fetch(url, opt);
-    return r.json();
+    try {
+      return await r.json();
+    } catch (_) {
+      return { ok: false, error: "HTTP " + r.status };
+    }
   };
 
   /* ---------- 提示条 ---------- */
@@ -353,10 +378,6 @@
         await assignCat(dragId, id);
         dragId = null;
       });
-      // 双击重命名（「全部」和「常用」不可改）
-      if (id !== "all" && id !== "default") {
-        b.addEventListener("dblclick", () => startCatRename(b, id, name));
-      }
       return b;
     };
 
@@ -386,85 +407,114 @@
     renderAll();
   };
 
-  /* 分类内联重命名 */
-  function startCatRename(btn, id, oldName) {
-    if (renaming) return;
-    renaming = true;
-    const lbl = btn.querySelector(".lbl");
-    const input = document.createElement("input");
-    input.className = "cat-rename";
-    input.value = oldName;
-    input.spellcheck = false;
-    lbl.replaceWith(input);
-    input.focus();
-    input.select();
-    let done = false;
-    const finish = async (commit) => {
-      if (done) return;
-      done = true;
-      renaming = false;
-      const name = input.value.trim();
-      if (commit && name && name !== oldName) {
-        await api("/api/cats/rename", { id, name });
-        const c = cats.find((x) => x.id === id);
-        if (c) c.name = name;
-        showToast(t("toast_cat_renamed") + name);
-      }
-      renderAll();
-    };
-    input.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.key === "Enter") finish(true);
-      if (e.key === "Escape") finish(false);
-    });
-    input.addEventListener("blur", () => finish(true));
-    input.addEventListener("click", (e) => e.stopPropagation());
-  }
+  /* ---------- 分类命名弹窗（重命名 / 新建） ----------
+     旧实现把 input 塞进 <button class="cat"> 里行内编辑，导致：
+     1) 收起态侧边栏只有 62px，input 被压到约 16px，用户看不到“弹窗”；
+     2) 输入空格会触发祖先 button 的激活行为 → click → 侧边栏重绘 → input 被移除
+        → blur 提交，空格被吞且中文输入法选词中断。
+     改为独立模态弹窗后，上述两条从结构上消失。 */
+  const catVeil = $("#catVeil");
+  const catNameInput = $("#catNameInput");
+  const catModalError = $("#catModalError");
+  let catEdit = null;
 
-  /* 新建分类 */
-  $("#catAddBtn").addEventListener("click", () => {
-    if (renaming || sidebar.classList.contains("collapsed")) {
-      if (sidebar.classList.contains("collapsed")) toggleCollapse();
-      else return;
-    }
-    if (catList.querySelector(".cat-rename")) return;
-    renaming = true;
-    const row = document.createElement("div");
-    row.className = "cat";
-    const ic = document.createElement("span");
-    ic.className = "cat-ico";
-    ic.innerHTML = ICON_FOLDER;
-    const input = document.createElement("input");
-    input.className = "cat-rename";
-    input.placeholder = t("cat_name_ph");
-    input.spellcheck = false;
-    row.append(ic, input);
-    catList.appendChild(row);
-    input.focus();
-    let done = false;
-    const finish = async (commit) => {
-      if (done) return;
-      done = true;
-      renaming = false;
-      const name = input.value.trim();
-      row.remove();
-      if (commit && name) {
-        const r = await api("/api/cats", { name });
-        if (r && r.id) {
-          cats.push(r);
-          setActiveCat(r.id);
-          showToast(t("toast_cat_created") + r.name);
+  const closeCatDialog = () => {
+    catEdit = null;
+    catVeil.hidden = true;
+    catModalError.hidden = true;
+  };
+
+  /* mode: "rename" | "new" */
+  const openCatDialog = (mode, id, oldName) => {
+    catEdit = { mode, id: id || null, oldName: oldName || "" };
+    $("#catModalStamp").textContent = t("cat_stamp");
+    $("#catModalTitle").textContent =
+      mode === "rename" ? t("cat_menu_rename") : t("new_cat");
+    $("#catModalSub").textContent =
+      mode === "rename" ? t("cat_modal_rename_sub") : t("cat_modal_new_sub");
+    $("#catFieldLabel").textContent = t("cat_field_name");
+    $("#catConfirmBtn").textContent =
+      mode === "rename" ? t("cat_save") : t("cat_create");
+    catModalError.hidden = true;
+    catModalError.textContent = "";
+    catNameInput.placeholder = t("cat_name_ph");
+    catNameInput.value = mode === "rename" ? catEdit.oldName : "";
+    catVeil.hidden = false;
+    catNameInput.focus();
+    if (mode === "rename") catNameInput.select();
+    else catNameInput.setSelectionRange(0, 0);
+  };
+
+  const openCatRename = (cid) => {
+    const c = cats.find((x) => x.id === cid);
+    openCatDialog("rename", cid, c ? c.name : catName(cid));
+  };
+
+  const openCatCreate = () => openCatDialog("new");
+
+  let catBusy = false;
+  const submitCatDialog = async () => {
+    const ctx = catEdit;
+    if (!ctx || catBusy) return;
+    catBusy = true;
+    try {
+      const name = catNameInput.value.trim();
+      if (!name) {
+        // 空名/纯空格不写入：关闭弹窗，用红色提示告知，不产生脏数据
+        closeCatDialog();
+        showToast(t("err_cat_name"), true);
+        return;
+      }
+      if (ctx.mode === "rename") {
+        if (name === ctx.oldName) { closeCatDialog(); return; }
+        const r = await api("/api/cats/rename", { id: ctx.id, name });
+        if (!r || !r.ok) {
+          catModalError.textContent = t("err_cat_rename");
+          catModalError.hidden = false;
+          catNameInput.focus();
           return;
         }
+        const c = cats.find((x) => x.id === ctx.id);
+        if (c) c.name = name;
+        closeCatDialog();
+        renderAll();
+        showToast(t("toast_cat_renamed") + name);
+        return;
       }
-      renderAll();
-    };
-    input.addEventListener("keydown", (e) => {
-      e.stopPropagation();
-      if (e.key === "Enter") finish(true);
-      if (e.key === "Escape") finish(false);
-    });
-    input.addEventListener("blur", () => finish(true));
+      const r = await api("/api/cats", { name });
+      if (!r || !r.id) {
+        catModalError.textContent = t("err_cat_create");
+        catModalError.hidden = false;
+        catNameInput.focus();
+        return;
+      }
+      cats.push(r);
+      closeCatDialog();
+      setActiveCat(r.id);
+      showToast(t("toast_cat_created") + r.name);
+    } finally {
+      catBusy = false;
+    }
+  };
+
+  catNameInput.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.isComposing) return;        // 中文输入法选词时的回车不提交
+    if (e.key === "Enter") { e.preventDefault(); submitCatDialog(); }
+    else if (e.key === "Escape") { e.preventDefault(); closeCatDialog(); }
+  });
+  catNameInput.addEventListener("input", () => { catModalError.hidden = true; });
+  $("#catConfirmBtn").addEventListener("click", submitCatDialog);
+  $("#catCancelBtn").addEventListener("click", closeCatDialog);
+  // 点击遮罩 = 点击输入框外部：有合法新名称则保存后关闭（与行内编辑的“外部点击=保存”一致）
+  catVeil.addEventListener("click", (e) => {
+    if (e.target === catVeil) submitCatDialog();
+  });
+
+  /* 新建分类：弹窗形式，收起态先展开侧边栏，创建后新分类可见 */
+  $("#catAddBtn").addEventListener("click", () => {
+    if (sidebar.classList.contains("collapsed")) toggleCollapse();
+    openCatCreate();
   });
 
   /* 收起 / 展开 */
@@ -486,8 +536,9 @@
     if (cid === "all" || cid === "default") return;
     e.preventDefault();
     menuItemId = null;
+    // 先彻底清理上一次菜单/子菜单动态项，避免分类项残留污染卡片菜单
+    resetMenu();
     menu.querySelectorAll("[data-act], .menu-sep").forEach((n) => (n.hidden = true));
-    menu.querySelectorAll("[data-back]").forEach((n) => n.remove());
     const mkBtn = (label, danger, cb) => {
       const btn = document.createElement("button");
       btn.dataset.back = "1";
@@ -500,8 +551,7 @@
       });
       menu.appendChild(btn);
     };
-    mkBtn(t("cat_menu_rename"), false,
-      () => startCatRename(b, cid, catName(cid)));
+    mkBtn(t("cat_menu_rename"), false, () => openCatRename(cid));
     mkBtn(t("cat_menu_color"), false, () => cycleCatColor(cid));
     mkBtn(t("cat_menu_del"), true, async () => {
       const okDel = await confirmDialog(
@@ -515,6 +565,24 @@
       showToast(t("toast_cat_deleted"));
     });
     placeMenu(e.clientX, e.clientY);
+  });
+
+  /* 双击分类名重命名：单击会立刻重绘侧边栏，原生 dblclick 因节点被替换而丢失，
+     所以在 catList 上做事件委托，按两次点击的时间间隔自行判定双击。 */
+  let lastCatClick = { id: null, at: 0 };
+  catList.addEventListener("click", (e) => {
+    if (e.target.closest(".cat-del")) return;
+    const b = e.target.closest(".cat");
+    if (!b) return;
+    const cid = b.dataset.cat;
+    if (!cid || cid === "all" || cid === "default") return;
+    const now = Date.now();
+    if (lastCatClick.id === cid && now - lastCatClick.at <= 500) {
+      lastCatClick = { id: null, at: 0 };
+      openCatRename(cid);
+      return;
+    }
+    lastCatClick = { id: cid, at: now };
   });
 
   /* ---------- 移动卡片到分类 ---------- */
@@ -538,6 +606,7 @@
   const canHaveIcon = (item) => ["app", "shortcut"].includes(item.kind);
 
   const render = () => {
+    clearNameLaunch();
     grid.innerHTML = "";
     const q = searchInput.value.trim().toLowerCase();
 
@@ -651,16 +720,45 @@
     else showToast(t("toast_launch_fail") + (r.error || t("toast_unknown")), true);
   };
 
+  /* 启动当前网格中第一张可见卡片（排除搜索隐藏项与空分类占位） */
+  const launchFirst = () => {
+    const first = grid.querySelector(".tile:not(.hidden):not(.tile-ghost)");
+    if (first && first.dataset.id) launch(first.dataset.id, first);
+  };
+
   /* ---------- 事件：点击启动 / 双击名称重命名 ---------- */
+  /* 名称区单击 = 启动、双击 = 改名。名称区是改名热点，单击启动等满一个双击判定
+     窗口（500ms）再执行；双击进入改名时取消，避免「想改名却把程序启动起来」。 */
+  const NAME_LAUNCH_DELAY = 500;
+  let nameLaunchTimer = null;
+  const clearNameLaunch = () => {
+    if (nameLaunchTimer) { clearTimeout(nameLaunchTimer); nameLaunchTimer = null; }
+  };
+  const launchSoon = (id, tile) => {
+    clearNameLaunch();
+    nameLaunchTimer = setTimeout(() => {
+      nameLaunchTimer = null;
+      launch(id, tile);
+    }, NAME_LAUNCH_DELAY);
+  };
+
   grid.addEventListener("click", (e) => {
     if (e.target.closest(".tile-rename")) return;
     const tile = e.target.closest(".tile");
-    if (tile && tile.dataset.id) launch(tile.dataset.id, tile);
+    if (!tile || !tile.dataset.id) return;
+    if (e.target.closest(".tile-name")) {
+      if (e.detail > 1) { clearNameLaunch(); return; }   // 第二击：等 dblclick 进入改名
+      launchSoon(tile.dataset.id, tile);
+      return;
+    }
+    clearNameLaunch();
+    launch(tile.dataset.id, tile);
   });
 
   grid.addEventListener("dblclick", (e) => {
     const nameEl = e.target.closest(".tile-name");
     if (!nameEl) return;
+    clearNameLaunch();
     e.stopPropagation();
     const tile = nameEl.closest(".tile");
     const item = items.find((i) => i.id === tile.dataset.id);
@@ -723,7 +821,13 @@
   });
 
   /* ---------- 右键菜单 ---------- */
-  const hideMenu = () => { menu.hidden = true; menuItemId = null; };
+  /* 菜单会被分类菜单/「移到分类…」子菜单动态追加 [data-back] 项；
+     每次收起或切换菜单都必须清干净，否则下次菜单会带着上次的项（误删风险）。 */
+  const resetMenu = () => {
+    menu.querySelectorAll("[data-back]").forEach((n) => n.remove());
+    menu.querySelectorAll("[data-act], .menu-sep").forEach((n) => (n.hidden = false));
+  };
+  const hideMenu = () => { resetMenu(); menu.hidden = true; menuItemId = null; };
 
   grid.addEventListener("contextmenu", (e) => {
     const tile = e.target.closest(".tile");
@@ -741,16 +845,13 @@
   };
 
   const showMainMenu = (x, y) => {
-    menu.querySelectorAll("[data-act], .menu-sep").forEach((n) => (n.hidden = false));
-    const back = menu.querySelector("[data-back]");
-    if (back) back.remove();
+    resetMenu();
     placeMenu(x, y);
   };
 
   const showCatMenu = () => {
+    resetMenu();
     menu.querySelectorAll("[data-act], .menu-sep").forEach((n) => (n.hidden = true));
-    const old = menu.querySelector("[data-back]");
-    if (old) old.remove();
     const frag = document.createDocumentFragment();
     const mkBtn = (label, cb, isBack) => {
       const b = document.createElement("button");
@@ -764,7 +865,7 @@
       return b;
     };
     cats.forEach((c) => {
-      frag.appendChild(mkBtn("→ " + c.name, async () => {
+      frag.appendChild(mkBtn("→ " + catName(c.id), async () => {
         const id = menuItemId;
         hideMenu();
         await assignCat(id, c.id);
@@ -868,15 +969,31 @@
     return "file";
   };
 
-  const updateDetect = () => {
-    const k = detect(fPath.value);
+  const renderDetect = (k) => {
     if (k) {
       detectLine.hidden = false;
       detectLine.textContent = t("detect") + kindLabel(k);
     } else {
       detectLine.hidden = true;
     }
+  };
+
+  /* 本地启发式先即时显示，再向后端确认一次：
+     像 C:\Windows 这种无扩展名的目录，只有查磁盘才能识别为「文件夹」。 */
+  let detectSeq = 0;
+  let detectTimer = null;
+  const updateDetect = () => {
+    const v = fPath.value.trim();
+    renderDetect(detect(v));
     modalError.hidden = true;
+    clearTimeout(detectTimer);
+    const seq = ++detectSeq;
+    if (!v || /^https?:\/\//i.test(v)) return;
+    detectTimer = setTimeout(async () => {
+      const r = await api("/api/detect", { path: v });
+      if (seq !== detectSeq || !r || !r.kind) return;
+      renderDetect(r.kind);
+    }, 120);
   };
 
   const openModal = () => {
@@ -1192,16 +1309,28 @@
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!tourOverlay.hidden) { endTour(); return; }
+      if (catEdit) { closeCatDialog(); return; }
+      if (!confirmVeil.hidden) { settleConfirm(false); return; }
       if (!veil.hidden) closeModal();
       if (!settingsVeil.hidden) settingsVeil.hidden = true;
       if (!donateVeil.hidden) donateVeil.hidden = true;
       hideMenu();
+      clearNameLaunch();
       searchInput.blur();
       return;
     }
     const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement.tagName);
     if (typing) {
-      if (e.key === "Enter" && veil.hidden === false) confirmAdd();
+      if (e.key === "Enter") {
+        // 搜索框回车 = 启动搜索结果第一项（README 明确承诺）
+        if (document.activeElement === searchInput) { e.preventDefault(); launchFirst(); }
+        else if (veil.hidden === false) confirmAdd();
+      }
+      return;
+    }
+    // 任一弹层/菜单打开时，全局快捷键（A / / / Alt+N / Enter）不得穿透到背景网格
+    if (catEdit || !veil.hidden || !settingsVeil.hidden || !donateVeil.hidden ||
+        !confirmVeil.hidden || !tourOverlay.hidden) {
       return;
     }
     if (e.key === "/") {
@@ -1213,8 +1342,7 @@
     } else if (!e.altKey && e.key.toLowerCase() === "a") {
       openModal();
     } else if (e.key === "Enter") {
-      const first = grid.querySelector(".tile:not(.hidden):not(.tile-ghost)");
-      if (first && first.dataset.id) launch(first.dataset.id, first);
+      launchFirst();
     }
   });
 

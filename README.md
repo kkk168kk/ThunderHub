@@ -108,6 +108,23 @@ requirements.txt   依赖声明
 **Q: 热键没反应？**
 组合键被其他程序占用时会静默失效，到设置里换一组；改动热键后需要重启程序生效。
 
+## 测试
+
+仓库自带验收脚本，覆盖 API / 纯函数层、UI 回归与端到端验收（需要 Python 3.10+ 与 Playwright）：
+
+```powershell
+pip install playwright
+python -m playwright install chromium
+
+python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
+python tests\test_window_state.py   # 窗口位置记忆（11 条）
+python tests\ui_regression.py       # UI 回归（35 条）
+python tests\e2e_acceptance.py      # 端到端验收（170 条验收标准）
+```
+
+测试在临时副本中执行，不会读写你程序目录里的 `launcher-data.json`。
+验收标准、测试报告与真机（真实 WebView2 窗口）验收记录见 [`docs/qa/`](docs/qa/)。
+
 ## License
 
 [MIT](LICENSE)

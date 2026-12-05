@@ -7,6 +7,11 @@ launcher-data.json.bad
 .icons/
 __pycache__/
 *.pyc
+.pytest_cache/
+.realwin-test/
+
+# 协作工具内部状态
+.agent-teams/
 
 # 打包输出
 dist/

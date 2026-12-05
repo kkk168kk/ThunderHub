@@ -109,6 +109,23 @@ A few stripped-down systems lack the WebView2 runtime — grab it from [Microsof
 **Q: The hotkey doesn't respond?**
 If another program owns the combo it silently fails — pick a different one in settings. Hotkey changes apply after a restart.
 
+## Testing
+
+The repo ships acceptance scripts covering the API / pure-function layer, UI regression and end-to-end acceptance (requires Python 3.10+ and Playwright):
+
+```powershell
+pip install playwright
+python -m playwright install chromium
+
+python tests\api_acceptance.py      # API and pure functions (59 assertions)
+python tests\test_window_state.py   # window position memory (11 assertions)
+python tests\ui_regression.py       # UI regression (35 assertions)
+python tests\e2e_acceptance.py      # end-to-end acceptance (170 criteria)
+```
+
+Tests run against a temporary copy and never touch your `launcher-data.json`.
+Acceptance criteria, test reports and real-window (actual WebView2) verification records live in [`docs/qa/`](docs/qa/).
+
 ## License
 
 [MIT](LICENSE)
