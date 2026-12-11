@@ -26,6 +26,16 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 | --- | --- |
 | ![设置](docs/screenshots/settings.png) | ![新手引导](docs/screenshots/tour.png) |
 
+### 界面实验：「聚焦」（Apple / macOS 风格）
+
+> 独立实验，**不改动主界面**：`spotlight/` 里另做了一套毛玻璃聚焦界面，参照 Spotlight / Command+空格 呼出搜索的手感。
+
+![聚焦界面](docs/screenshots/spotlight.png)
+
+- 双击 `spotlight/index.html` 用演示数据直看；或先启动 Thunder·HUB，再访问 `http://127.0.0.1:47120/spotlight` 读真实收藏。
+- 按 `Alt+D` 呼出 → 直接打字搜索 → 搜索框下面的小面板里用 `←` `→` 横向切换分类 Tab，Tab 下就是该分类的条目；`Enter` 打开、`Esc` 关闭。
+- 设计落点（毛玻璃、分段控件、亮暗色、减少动态效果）与下一步见 [`spotlight/README.md`](spotlight/README.md)。
+
 ---
 
 ## 功能一览
@@ -119,6 +129,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
 python tests\test_window_state.py   # 窗口位置记忆（11 条）
 python tests\ui_regression.py       # UI 回归（35 条）
+python tests\spotlight_ui.py        # 聚焦界面（15 条）
 python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 ```
 

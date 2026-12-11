@@ -35,6 +35,7 @@ WIN_TITLE = "Thunder·HUB 启动台"
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(ROOT, "app")
+SPOTLIGHT_DIR = os.path.join(ROOT, "spotlight")   # 新版「聚焦」界面（实验）
 DATA_FILE = os.path.join(ROOT, "launcher-data.json")
 ICON_DIR = os.path.join(ROOT, ".icons")
 PORT = 47120
@@ -572,6 +573,28 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/shutdown":
             self._json({"ok": True})
             os._exit(0)
+        # 新版「聚焦」界面（实验）：/spotlight 提供 spotlight/ 下的静态资源
+        # 末尾斜杠必须保留：页面里的 css/js 是相对路径，少了斜杠会解析到站点根目录
+        if path == "/spotlight":
+            self.send_response(302)
+            self.send_header("Location", "/spotlight/")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path == "/spotlight/":
+            path = "/spotlight/index.html"
+        if path.startswith("/spotlight/"):
+            rel = path[len("/spotlight/"):]
+            fp = os.path.normpath(os.path.join(SPOTLIGHT_DIR, rel))
+            if not fp.startswith(SPOTLIGHT_DIR + os.sep) or not os.path.isfile(fp):
+                return self._json({"ok": False}, 404)
+            ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
+            with open(fp, "rb") as f:
+                return self._send(
+                    f.read(),
+                    ctype + ("; charset=utf-8"
+                             if ctype.startswith("text/") or
+                             ctype in ("application/javascript", "image/svg+xml") else ""))
         # static
         if path == "/":
             path = "/index.html"

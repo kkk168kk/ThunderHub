@@ -26,6 +26,16 @@ A lightweight local launcher for Windows: double-click one `.bat` and a frameles
 | --- | --- |
 | ![Settings](docs/screenshots/settings.png) | ![Tour](docs/screenshots/tour.png) |
 
+### UI experiment: “Spotlight” (Apple / macOS style)
+
+> Standalone experiment — the main UI is untouched. `spotlight/` holds a frosted-glass Spotlight-like interface.
+
+![Spotlight UI](docs/screenshots/spotlight.png)
+
+- Open `spotlight/index.html` directly (demo data), or start Thunder·HUB and visit `http://127.0.0.1:47120/spotlight` to read your real collection.
+- Press `Alt+D` to summon, type to search, use `←` `→` in the panel below the search box to switch category tabs (each tab lists that category), `Enter` to open, `Esc` to close.
+- Design notes and next steps: [`spotlight/README.md`](spotlight/README.md).
+
 ---
 
 ## Features
@@ -120,6 +130,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API and pure functions (59 assertions)
 python tests\test_window_state.py   # window position memory (11 assertions)
 python tests\ui_regression.py       # UI regression (35 assertions)
+python tests\spotlight_ui.py        # Spotlight UI (15 assertions)
 python tests\e2e_acceptance.py      # end-to-end acceptance (172 criteria)
 ```
 
