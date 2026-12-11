@@ -5,4 +5,5 @@
 
 | ID | 时间 | 类型 | 改动摘要 | 测试 | 回退命令 |
 | --- | --- | --- | --- | --- | --- |
+| `TH-20261211-132214-9c61` | 2026-12-11 13:22 | feat(ui) | 窗口前台时直接打字即搜索（按 `A` 不再误弹添加层）；添加收藏快捷键改 `Alt+A`；热键/托盘呼出后搜索框自动聚焦并全选旧词；新增 AC-171/172、改写 AC-031；e2e 数据污染判定改为「测试前后对比」 | `ui_regression.py` 35/35；`api_acceptance.py` 59/59；`test_naming.py` PASS；`test_window_state.py` 11/11；`e2e_acceptance.py` 116 通过 / 0 失败 / 56 manual / 172，判定 PASS | `git revert $(git log --grep="Change-Id: TH-20261211-132214-9c61" --format=%h -1)` |
 | `TH-20261211-131102-d06a` | 2026-12-11 13:11 | docs(repo) | 新增 `AGENTS.md` 协作规则（提交/唯一ID/测试/重启与验收/回复格式）；新增本 CHANGELOG 登记表 | `test_naming.py` PASS（8 name + 3 kind + 3 new_item）；`test_window_state.py` 11/11 通过 | `git revert $(git log --grep="Change-Id: TH-20261211-131102-d06a" --format=%h -1)` |

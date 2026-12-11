@@ -665,11 +665,40 @@ def test_search_and_keyboard(page, inst):
     page.wait_for_timeout(60)
     assert page.evaluate("() => document.activeElement.id") != "search"
 
-    # A 打开添加弹层
+    # 直接打字 = 搜索：按 a 不应再打开添加弹层，而是把 a 写进搜索框
     page.evaluate("() => document.activeElement.blur()")
     page.keyboard.press("a")
     page.wait_for_timeout(100)
-    assert st(page)["addModalOpen"]
+    assert not st(page)["addModalOpen"], "按 a 不应打开添加弹层"
+    assert page.evaluate("() => document.querySelector('#search').value") == "a", "按 a 未进入搜索框"
+    assert page.evaluate("() => document.activeElement.id") == "search", "直接打字后搜索框未聚焦"
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+    assert page.evaluate("() => document.querySelector('#search').value") == "a"
+    page.evaluate("() => { const s = document.querySelector('#search'); s.value = ''; s.blur(); }")
+
+    # 呼出（热键 / 托盘）后搜索框就绪：聚焦 + 旧关键词全选，直接打字即覆盖
+    page.evaluate("() => { const s = document.querySelector('#search'); s.value = '旧词'; }")
+    page.evaluate("() => window.__bathubOnShow()")
+    page.wait_for_timeout(80)
+    sel = page.evaluate("""() => {
+        const s = document.querySelector('#search');
+        return {id: document.activeElement.id, start: s.selectionStart, end: s.selectionEnd,
+                len: s.value.length};
+    }""")
+    assert sel["id"] == "search", "呼出后搜索框未聚焦：%r" % (sel,)
+    assert sel["start"] == 0 and sel["end"] == sel["len"] and sel["len"] == 2, "呼出后旧关键词未全选：%r" % (sel,)
+    page.keyboard.type("b")
+    page.wait_for_timeout(80)
+    assert page.evaluate("() => document.querySelector('#search').value") == "b", "呼出后打字未覆盖旧关键词"
+    page.evaluate("() => { const s = document.querySelector('#search'); s.value = ''; s.blur(); }")
+    page.wait_for_timeout(60)
+
+    # Alt+A 打开添加弹层
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press("Alt+a")
+    page.wait_for_timeout(120)
+    assert st(page)["addModalOpen"], "Alt+A 未打开添加弹层"
     page.keyboard.press("Escape")
     page.wait_for_timeout(60)
     assert not st(page)["addModalOpen"]

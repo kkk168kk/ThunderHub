@@ -61,9 +61,9 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 
 | 操作 | 方式 |
 | --- | --- |
-| 添加收藏 | 按 `A`，或直接把文件拖进窗口（落在当前选中的分类） |
+| 添加收藏 | 按 `Alt+A`，或直接把文件拖进窗口（落在当前选中的分类） |
 | 启动 | 单击卡片 / `Enter` 启动搜索结果第一项 |
-| 搜索 | 按 `/` 聚焦搜索框 |
+| 搜索 | **直接打字即可**（窗口在前台时不用点搜索框），或按 `/` 聚焦搜索框 |
 | 新建分类 | `Alt + N` |
 | 重命名 | 双击卡片名称 / 双击分类名 |
 | 更多操作 | 右键卡片（打开所在位置、移到分类、移除） |
@@ -119,7 +119,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
 python tests\test_window_state.py   # 窗口位置记忆（11 条）
 python tests\ui_regression.py       # UI 回归（35 条）
-python tests\e2e_acceptance.py      # 端到端验收（170 条验收标准）
+python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 ```
 
 测试在临时副本中执行，不会读写你程序目录里的 `launcher-data.json`。

@@ -67,6 +67,34 @@ def snapshot_repo():
     return snap
 
 
+def repo_data_state():
+    """记录仓库内用户数据（launcher-data.json / .icons）的内容指纹。
+
+    只用于「测试前后有无变化」的对比；本机已安装实例本来就存在这些文件，
+    存在本身不算污染，必须在跑测试期间被改写/新增才算。
+    """
+    data = ROOT / "launcher-data.json"
+    icons = ROOT / ".icons"
+    files = sorted(p for p in icons.rglob("*") if p.is_file()) if icons.exists() else []
+    icons_sig = "|".join("%s:%d" % (p.relative_to(icons).as_posix(), p.stat().st_size)
+                         for p in files)
+    return {
+        "data_file": data.exists(),
+        "data_hash": sha256(data) if data.exists() else "",
+        "icons_files": len(files),
+        "icons_hash": hashlib.sha256(icons_sig.encode("utf-8")).hexdigest().upper(),
+    }
+
+
+def data_polluted(before, after):
+    """测试期间仓库数据是否被改动（存在但不变化 = 本机正常数据，不算污染）。"""
+    if after["data_file"] and not before["data_file"]:
+        return True
+    if after["data_hash"] != before["data_hash"]:
+        return True
+    return after["icons_hash"] != before["icons_hash"]
+
+
 # ---------------------------------------------------------------- 测试实例
 class Instance:
     """临时副本 + 独立 server 进程。绝不读写仓库内的数据文件。"""
@@ -1059,17 +1087,60 @@ def t_ac029_empty_add(page, inst, R):
 
 
 @test(["AC-031"])
-def t_ac031_key_a(page, inst, R):
+def t_ac031_type_to_search(page, inst, R):
     reset(page, inst)
     page.evaluate("() => document.activeElement.blur()")
     page.keyboard.press("a")
-    page.wait_for_timeout(100)
+    page.wait_for_timeout(150)
     s = page.evaluate("""() => ({open: !document.querySelector('#modalVeil').hidden,
-        focus: document.activeElement.id, search: document.querySelector('#search').value})""")
-    R.check("AC-031", s["open"] and s["focus"] == "fPath" and s["search"] == "",
-            "焦点不在输入框时按 A：打开添加弹层且路径框聚焦，字母 a 未进入搜索框",
-            fail_ev="A 键行为不符：%r" % s)
+        focus: document.activeElement.id, search: document.querySelector('#search').value,
+        tiles: [...document.querySelectorAll('#grid .tile:not(.hidden)')].length})""")
+    shot = R.shot(page, "ac031-type-to-search")
+    R.check("AC-031", (not s["open"]) and s["focus"] == "search" and s["search"] == "a",
+            "焦点不在输入框时直接按 A：字符 a 进入搜索框并聚焦过滤，不打开添加收藏弹层 %r" % s,
+            shot=shot, fail_ev="直接打字搜索行为不符：%r" % s)
+    page.evaluate("""() => { const s = document.querySelector('#search');
+        s.value = ''; s.dispatchEvent(new Event('input')); s.blur(); }""")
+
+
+@test(["AC-171"])
+def t_ac171_alt_a_add(page, inst, R):
+    reset(page, inst)
+    page.evaluate("() => document.activeElement.blur()")
+    page.keyboard.press("Alt+a")
+    page.wait_for_timeout(150)
+    s = page.evaluate("""() => ({open: !document.querySelector('#modalVeil').hidden,
+        focus: document.activeElement.id, title: document.querySelector('#modalTitle').textContent})""")
+    shot = R.shot(page, "ac171-alt-a-add")
+    R.check("AC-171", s["open"] and s["focus"] == "fPath" and s["title"] == "添加收藏",
+            "焦点不在输入框时按 Alt+A：打开添加收藏弹层且路径框聚焦（添加快捷键由 A 改为 Alt+A）%r" % s,
+            shot=shot, fail_ev="Alt+A 未打开添加弹层：%r" % s)
     page.keyboard.press("Escape")
+
+
+@test(["AC-172"])
+def t_ac172_on_show_ready(page, inst, R):
+    reset(page, inst)
+    page.fill("#search", "旧词")
+    page.wait_for_timeout(80)
+    page.evaluate("() => document.querySelector('#search').blur()")
+    page.evaluate("() => window.__bathubOnShow && window.__bathubOnShow()")
+    page.wait_for_timeout(100)
+    s = page.evaluate("""() => { const el = document.querySelector('#search');
+        return {focus: document.activeElement.id, start: el.selectionStart,
+                end: el.selectionEnd, len: el.value.length}; }""")
+    page.keyboard.type("w")
+    page.wait_for_timeout(150)
+    after = page.evaluate("() => ({v: document.querySelector('#search').value})")
+    names = visible_tile_names(page)
+    shot = R.shot(page, "ac172-on-show-search")
+    R.check("AC-172", s["focus"] == "search" and s["start"] == 0 and s["end"] == s["len"] and s["len"] == 2
+            and after["v"] == "w" and names == ["Windows 文件夹"],
+            "呼出后就绪：搜索框聚焦且旧关键词全选（选择区间 0~%d），直接打 w 覆盖旧词并过滤到 %r"
+            % (s["len"], names),
+            shot=shot, fail_ev="呼出后就绪行为不符：%r %r" % (s, after))
+    page.evaluate("""() => { const s = document.querySelector('#search');
+        s.value = ''; s.dispatchEvent(new Event('input')); }""")
 
 
 @test(["AC-033"])
@@ -3029,7 +3100,8 @@ def t_ac156_empty(page, inst, R):
         hotkey: document.querySelector('#hintHotkeyKbd').textContent,
     })""")
     ok = (s["ph"] == "搜一下收藏…" and s["kbd"] == "/" and len(s["hints"]) == 7
-          and any("A" in h for h in s["hints"]) and any("拖入" in h for h in s["hints"])
+          and any("Alt+A" in h and "添加收藏" in h for h in s["hints"])
+          and any("拖入" in h for h in s["hints"])
           and any("Alt+N" in h for h in s["hints"]) and any("双击名称" in h for h in s["hints"])
           and any("右键" in h for h in s["hints"]))
     R.check("AC-156", ok,
@@ -3379,7 +3451,7 @@ def md_escape(s):
 def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elapsed):
     EVID.mkdir(parents=True, exist_ok=True)
     rows = []
-    for i in range(1, 171):
+    for i in range(1, 173):
         ac = "AC-%03d" % i
         row = R.rows.get(ac)
         if row is None:
@@ -3399,7 +3471,7 @@ def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elaps
     n_manual = sum(1 for r in rows if r["status"] == "manual")
     failed = [r for r in rows if r["status"] == "fail"]
     repo_changed = [k for k in repo_before if repo_before[k] != repo_after.get(k)]
-    pollution = repo_meta["after"]["data_file"] or repo_meta["after"]["icons_files"] > 0
+    pollution = data_polluted(repo_meta["before"], repo_meta["after"])
     verdict = "PASS" if (n_fail == 0 and not repo_changed and not pollution) else "NEEDS_REVISION"
 
     result = {
@@ -3486,9 +3558,11 @@ def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elaps
     rep.append("- 未捕获 JS 异常：%d 个%s" % (len(R.js_errors),
                                                ("（%r）" % R.js_errors[:5]) if R.js_errors else ""))
     rep.append("- 仓库源码哈希变化：%s" % ("无" if not repo_changed else ", ".join(repo_changed)))
-    rep.append("- 仓库数据污染：launcher-data.json=%s，.icons 文件数=%d"
-               % ("存在" if repo_meta["after"]["data_file"] else "不存在",
-                  repo_meta["after"]["icons_files"]))
+    rep.append("- 仓库数据（测试前后对比）：%s；测试前已存在 launcher-data.json=%s、.icons 文件数=%d"
+               "（本机已安装实例的正常数据，存在本身不计为污染）"
+               % ("**测试期间发生变化**" if pollution else "**测试期间未发生变化**",
+                  "是" if repo_meta["before"]["data_file"] else "否",
+                  repo_meta["before"]["icons_files"]))
     rep.append("")
     if failed:
         rep.append("### 失败项")
@@ -3496,7 +3570,7 @@ def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elaps
         for r in failed:
             rep.append("- **%s**：%s" % (r["ac"], md_escape(r["evidence"])))
         rep.append("")
-    rep.append("## 3. 逐条验收结果（AC-001～AC-170）")
+    rep.append("## 3. 逐条验收结果（AC-001～AC-172）")
     rep.append("")
     rep.append("| AC | 结果 | 证据 / 关键输出 | 截图 |")
     rep.append("| --- | --- | --- | --- |")
@@ -3525,6 +3599,7 @@ def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elaps
     rep.append("- 测试后仓库 `launcher-data.json`：%s；`.icons` 文件数：%d"
                % ("存在" if repo_meta["after"]["data_file"] else "不存在",
                   repo_meta["after"]["icons_files"]))
+    rep.append("- 测试期间仓库数据改动：%s" % ("**有**" if pollution else "无"))
     rep.append("- 所有读写均发生在临时副本：`%s`（测试结束已删除）。" % inst.dir)
     rep.append("")
     rep.append("## 6. 说明与限制")
@@ -3549,16 +3624,7 @@ def main():
     for f in EVID.glob("*.png"):
         f.unlink()
     repo_before = snapshot_repo()
-    repo_meta = {
-        "before": {
-            "data_file": (ROOT / "launcher-data.json").exists(),
-            "icons_files": len(list((ROOT / ".icons").rglob("*"))) if (ROOT / ".icons").exists() else 0,
-        },
-        "after": {},
-    }
-    # .icons 只统计文件
-    repo_meta["before"]["icons_files"] = len(
-        [p for p in (ROOT / ".icons").rglob("*") if p.is_file()]) if (ROOT / ".icons").exists() else 0
+    repo_meta = {"before": repo_data_state(), "after": {}}
 
     inst = Instance()
     inst.start()
@@ -3622,11 +3688,7 @@ def main():
         inst.cleanup()
 
     repo_after = snapshot_repo()
-    repo_meta["after"] = {
-        "data_file": (ROOT / "launcher-data.json").exists(),
-        "icons_files": len([p for p in (ROOT / ".icons").rglob("*") if p.is_file()])
-        if (ROOT / ".icons").exists() else 0,
-    }
+    repo_meta["after"] = repo_data_state()
     elapsed = time.time() - t0
     rows, verdict, n_pass, n_fail, n_manual = write_outputs(
         inst, R, repo_before, repo_after, repo_meta, started_at, elapsed)
@@ -3637,8 +3699,9 @@ def main():
             print("FAIL %s: %s" % (r["ac"], r["evidence"]))
     print("通过 %d / 失败 %d / 无法自动验证 %d / 共 %d" % (n_pass, n_fail, n_manual, len(rows)))
     print("仓库源码变化: %r" % [k for k in repo_before if repo_before[k] != repo_after.get(k)])
-    print("仓库数据污染: launcher-data.json=%s .icons=%d"
-          % (repo_meta["after"]["data_file"], repo_meta["after"]["icons_files"]))
+    print("仓库数据（测试前后对比）: %s（测试前 launcher-data.json=%s .icons=%d）"
+          % ("测试期间有改动" if data_polluted(repo_meta["before"], repo_meta["after"]) else "测试期间无改动",
+             repo_meta["before"]["data_file"], repo_meta["before"]["icons_files"]))
     print("判定: %s" % verdict)
     print("报告: docs/qa/test-report.md")
     return 0 if verdict == "PASS" else 1

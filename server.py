@@ -945,23 +945,33 @@ def _force_foreground(u, h):
 
 
 def toggle_window():
+    """切换窗口显隐。返回 True 表示这次是「呼出/提到最前」，False 表示隐藏或无窗口。"""
     import ctypes
     u = ctypes.windll.user32
     h = _main_hwnd()
     if not h:
-        return
+        return False
     # 防抖：300ms 内的重复触发直接忽略
     now = time.time()
     if now - _last_toggle[0] < 0.3:
-        return
+        return False
     _last_toggle[0] = now
 
     visible = u.IsWindowVisible(h) and not u.IsIconic(h)
     if visible and u.GetForegroundWindow() == h:
         u.ShowWindow(h, 0)  # 在前台 → 隐藏
-    else:
-        # 不可见，或可见但被其它窗口盖住 → 提到最前
-        _force_foreground(u, h)
+        return False
+    # 不可见，或可见但被其它窗口盖住 → 提到最前
+    _force_foreground(u, h)
+    return True
+
+
+def notify_window_shown(win):
+    """窗口被呼出后通知前端：搜索框就绪，用户可直接打字搜索。"""
+    try:
+        win.evaluate_js("window.__bathubOnShow && window.__bathubOnShow()")
+    except Exception:
+        pass
 
 
 def _load_logo_image():
@@ -1260,6 +1270,7 @@ def _run_webview(url):
             except Exception:
                 pass
             _foreground_window()
+            notify_window_shown(win)
 
         def _on_closing():
             # 关闭窗口：默认隐藏到托盘；设置里可改为直接退出
@@ -1286,7 +1297,12 @@ def _run_webview(url):
 
         start_tray(reopen, quit_app)
     if settings.get("hotkey", True):
-        start_hotkey(toggle_window, settings.get("hotkey_combo", "alt+d"))
+        def on_hotkey():
+            # 只有「呼出」才通知前端就绪；隐藏时不打断用户
+            if toggle_window():
+                notify_window_shown(win)
+
+        start_hotkey(on_hotkey, settings.get("hotkey_combo", "alt+d"))
     apply_window_icon()
     webview.start(storage_path=os.path.join(ROOT, ".webview2"))
 

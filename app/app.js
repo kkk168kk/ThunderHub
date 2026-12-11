@@ -74,7 +74,7 @@
       toast_cat_renamed: "分类已改名 · ", toast_cat_created: "已新建分类 · ",
       toast_cat_deleted: "已删除分类，卡片移到「常用」",
       toast_moved: "「{name}」已移到 · {cat}",
-      toast_nopath: "取不到文件路径，请按 A 手动添加",
+      toast_nopath: "取不到文件路径，请按 Alt+A 手动添加",
       toast_autostart_on: "已加入开机自启动",
       toast_autostart_off: "已取消开机自启动",
       toast_hotkey_set: "热键已改为 · {combo}（重启生效）",
@@ -89,7 +89,7 @@
       tour_welcome_t: "欢迎来到 Thunder·HUB",
       tour_welcome_d: "这里收纳你所有「双击就能打开」的东西——bat、程序、文件夹、网址。花 30 秒认识一下。",
       tour_add_t: "先装东西进来",
-      tour_add_d: "直接把文件拖进窗口，或按 A 键手动添加。程序图标会自动识别，名字双击就能改。",
+      tour_add_d: "直接把文件拖进窗口，或按 Alt+A 键手动添加。程序图标会自动识别，名字双击就能改。",
       tour_cat_t: "分好类，不乱",
       tour_cat_d: "左边是分类栏：新建分类、把卡片拖上去归类，点一下就只看这一类。东西再多也井井有条。",
       tour_hotkey_t: "随时呼出",
@@ -178,7 +178,7 @@
       toast_cat_created: "Category created · ",
       toast_cat_deleted: "Category deleted — cards moved to 'General'",
       toast_moved: "'{name}' moved to {cat}",
-      toast_nopath: "Can't read file path — press A to add manually",
+      toast_nopath: "Can't read file path — press Alt+A to add manually",
       toast_autostart_on: "Startup enabled",
       toast_autostart_off: "Startup disabled",
       toast_hotkey_set: "Hotkey set to {combo} (applies after restart)",
@@ -193,7 +193,7 @@
       tour_welcome_t: "Welcome to Thunder·HUB",
       tour_welcome_d: "Home for everything that opens with a double-click — bats, apps, folders, links. Take a 30-second tour.",
       tour_add_t: "Fill it up first",
-      tour_add_d: "Drag files straight into the window, or press A to add manually. Icons are detected automatically; double-click a name to rename.",
+      tour_add_d: "Drag files straight into the window, or press Alt+A to add manually. Icons are detected automatically; double-click a name to rename.",
       tour_cat_t: "Sort it out",
       tour_cat_d: "The sidebar holds your categories: create one, drag cards onto it, click to focus. Stay tidy no matter how much you collect.",
       tour_hotkey_t: "Summon anytime",
@@ -1306,6 +1306,11 @@
   setTimeout(() => clearInterval(wvPoll), 8000);
 
   /* ---------- 键盘 ---------- */
+  // 可打印字符（不含空格、不含带修饰键的组合、输入法组合中不算）
+  const isTypeChar = (e) =>
+    typeof e.key === "string" && e.key.length === 1 &&
+    e.key !== " " && !e.ctrlKey && !e.altKey && !e.metaKey && !e.isComposing;
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
       if (!tourOverlay.hidden) { endTour(); return; }
@@ -1339,12 +1344,29 @@
     } else if (e.altKey && e.key.toLowerCase() === "n") {
       e.preventDefault();
       $("#catAddBtn").click();
-    } else if (!e.altKey && e.key.toLowerCase() === "a") {
+    } else if (e.altKey && e.key.toLowerCase() === "a") {
+      // 添加收藏：Alt+A（旧版单击 A 会与「直接打字搜索」抢键，已改）
+      e.preventDefault();
       openModal();
     } else if (e.key === "Enter") {
       launchFirst();
+    } else if (isTypeChar(e)) {
+      // 窗口在前台时直接打字 = 立刻搜索，不需要先点搜索框
+      e.preventDefault();
+      searchInput.value = e.key;
+      searchInput.focus();
+      render();
     }
   });
+
+  /* 呼出窗口（全局热键 / 托盘）后就绪：搜索框直接可输入，旧关键词全选便于覆盖 */
+  window.__bathubOnShow = () => {
+    const modalOpen = catEdit || !veil.hidden || !settingsVeil.hidden ||
+      !donateVeil.hidden || !confirmVeil.hidden || !tourOverlay.hidden;
+    if (modalOpen) return;
+    searchInput.focus();
+    searchInput.select();
+  };
 
   /* ---------- 拖文件进来收藏 ---------- */
   let dragDepth = 0;

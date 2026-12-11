@@ -61,9 +61,9 @@ On first run it auto-installs dependencies (`pywebview` / `pystray` / `pillow`);
 
 | Action | How |
 | --- | --- |
-| Add an item | Press `A`, or drag files into the window (lands in the selected category) |
+| Add an item | Press `Alt+A`, or drag files into the window (lands in the selected category) |
 | Launch | Click a card / `Enter` launches the first search result |
-| Search | Press `/` to focus the search box |
+| Search | **Just start typing** (no need to click the box while the window is focused), or press `/` |
 | New category | `Alt + N` |
 | Rename | Double-click a card name / a category name |
 | More actions | Right-click a card (open location, move to category, remove) |
@@ -120,7 +120,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API and pure functions (59 assertions)
 python tests\test_window_state.py   # window position memory (11 assertions)
 python tests\ui_regression.py       # UI regression (35 assertions)
-python tests\e2e_acceptance.py      # end-to-end acceptance (170 criteria)
+python tests\e2e_acceptance.py      # end-to-end acceptance (172 criteria)
 ```
 
 Tests run against a temporary copy and never touch your `launcher-data.json`.
