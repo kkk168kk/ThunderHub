@@ -15,3 +15,6 @@ __pycache__/
 
 # 打包输出
 dist/
+
+# impeccable critique snapshots (local only)
+.impeccable/
