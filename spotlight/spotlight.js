@@ -12,6 +12,8 @@
   /* 应用内模式（server.py 打开窗口时带 ?inapp=1）：
      由后端控制窗口显隐，页面自己不再抢 Alt+D；打开即呈现面板，Esc 收窗。 */
   const inApp = new URLSearchParams(location.search).has("inapp");
+  // 尽早打标记：应用内模式先按「窗口即面板」渲染，避免启动瞬间闪一下壁纸
+  document.body.dataset.app = inApp ? "1" : "0";
 
   /* Lucide（24×24，stroke 风格）内联 path —— 只取用得到的图标 */
   const ICONS = {
@@ -423,7 +425,6 @@
       renderList();
       el.body.dataset.ready = "1";
       el.body.dataset.source = state.dataSource;
-      el.body.dataset.app = inApp ? "1" : "0";
       if (inApp) open();   // 应用内：窗口一出现就直接是聚焦面板
     })
     .catch(() => {

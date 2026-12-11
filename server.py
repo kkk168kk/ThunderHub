@@ -1221,6 +1221,8 @@ def _run_webview(url):
     win_state = settings.get("win") or {}
     initial = sanitize_win_rect(win_state)   # 尺寸兜底，并丢弃最小化哨兵/屏外坐标
     w, h = initial["w"], initial["h"]
+    # 主窗口现在就是「聚焦」面板本身，尺寸收在启动器该有的范围内
+    w, h = max(680, min(w, 880)), max(520, min(h, 680))
     api = JsApi()
     win = webview.create_window(
         WIN_TITLE, url,

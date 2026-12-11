@@ -202,6 +202,21 @@ def state_of(page):
                         radius: parseFloat(c.borderTopLeftRadius), bg: c.backgroundColor};
             }),
             app: body.dataset.app || '',
+            wallDisplay: (() => {
+                const w = document.querySelector('.wall');
+                return w ? getComputedStyle(w).display : 'missing';
+            })(),
+            scrimDisplay: getComputedStyle(document.querySelector('#scrim')).display,
+            bodyBg: getComputedStyle(body).backgroundColor,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            shadow: cs.boxShadow,
+            borderW: cs.borderTopWidth,
+            box: (() => {
+                const r = palette.getBoundingClientRect();
+                return {x: Math.round(r.left), y: Math.round(r.top),
+                        w: Math.round(r.width), h: Math.round(r.height)};
+            })(),
             emojiGlyphs: [...document.querySelectorAll('#list .row-ico')]
                             .filter(s => s.textContent.trim().length > 0).length,
             empty: !!document.querySelector('#list .list-empty'),
@@ -452,18 +467,27 @@ def run():
             wait_overlay(page_app, True)
             page_app.wait_for_timeout(300)
             sa = state_of(page_app)
+            shot(page_app, "spotlight-inapp")
             page_app.keyboard.press("Alt+d")
             page_app.wait_for_timeout(280)
             after_alt = state_of(page_app)
             page_app.keyboard.press("Escape")
             wait_overlay(page_app, False)
             after_esc = state_of(page_app)
-            shot(page_app, "spotlight-inapp")
             check("应用内模式：窗口一出现就是聚焦面板，页面不抢 Alt+D，Esc 收起面板",
                   sa["app"] == "1" and sa["open"] and sa["focus"] == "q"
                   and after_alt["open"] and (not after_esc["open"]) and not app_errs,
                   "app=%s open=%s altOpen=%s escOpen=%s errs=%r"
                   % (sa["app"], sa["open"], after_alt["open"], after_esc["open"], app_errs[:2]))
+
+            check("应用内模式不再有背后的底框：无壁纸/无遮罩、面板铺满窗口、无圆角描边阴影",
+                  sa["wallDisplay"] == "none" and sa["scrimDisplay"] == "none"
+                  and sa["box"] == {"x": 0, "y": 0, "w": sa["vw"], "h": sa["vh"]}
+                  and sa["radius"] == 0 and sa["shadow"] == "none"
+                  and sa["borderW"] == "0px" and sa["bodyBg"].startswith("rgb("),
+                  "wall=%s scrim=%s box=%r vw/vh=%r/%r radius=%s shadow=%r border=%s bg=%s"
+                  % (sa["wallDisplay"], sa["scrimDisplay"], sa["box"], sa["vw"], sa["vh"],
+                     sa["radius"], sa["shadow"], sa["borderW"], sa["bodyBg"]))
             ctx_app.close()
 
             # ------------------------------------------------ 服务端路由

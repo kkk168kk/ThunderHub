@@ -60,7 +60,8 @@ spotlight/
 
 `server.py` 的主窗口现在直接加载 `http://127.0.0.1:<port>/spotlight?inapp=1`，老网格界面仍保留在 `/`。
 
-- 页面带 `inapp` 时：窗口一出现就自动打开面板；页面**不再绑定** `Alt+D`（交给后端全局热键，避免双重切换）；`Esc` 关面板并通过 `window.pywebview.api.hide_window()` 把窗口收回托盘。
+- 页面带 `inapp` 时：**窗口本身就是面板**——不画壁纸、不画遮罩，面板铺满窗口（所以浮层背后不会再多出一个大框）；窗口尺寸被收在 680–880 × 520–680 之间。
+- 窗口一出现就自动打开面板；页面**不再绑定** `Alt+D`（交给后端全局热键，避免双重切换）；`Esc` 关面板并通过 `window.pywebview.api.hide_window()` 把窗口收回托盘。
 - 热键唤出后，后端调用 `window.__spotlight.open()` 重置关键词并重新打开面板。
 - 没有 pywebview 桥（浏览器回退模式 / `file://`）时，`Esc` 只关闭面板。
 

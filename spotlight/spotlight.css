@@ -511,3 +511,38 @@ body.is-open .palette {
   .foot-keys { display: none; }
   #q { font-size: 16px; }
 }
+
+/* ============================================================ 应用内模式
+   窗口本身就是这块面板：不画壁纸、不画遮罩，面板铺满窗口。
+   这样「浮层背后不会再多出一个大框」——看到的只有面板本身。
+   ============================================================ */
+body[data-app="1"] .wall,
+body[data-app="1"] .scrim { display: none; }
+
+body[data-app="1"] {
+  background: var(--surface-solid);
+}
+
+body[data-app="1"] .palette {
+  top: 0;
+  left: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  background: var(--surface-solid);
+  transform: none;
+}
+
+body[data-app="1"] .palette::before { display: none; }
+
+body[data-app="1"] .idle {
+  background: var(--surface-solid);
+}
+
+body[data-app="1"].is-open .palette { transform: none; }
