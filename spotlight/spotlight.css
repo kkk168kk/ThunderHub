@@ -14,6 +14,9 @@
   --surface-solid: #fbfbfd;
   --tint: rgba(0, 0, 0, 0.028);
   --hover: rgba(0, 0, 0, 0.05);
+  --tile: rgba(0, 0, 0, 0.045);
+  --sel-tile: rgba(10, 124, 255, 0.12);
+  --sel-tile-line: rgba(10, 124, 255, 0.22);
   --accent: #0a7cff;
   --sel: rgba(10, 124, 255, 0.10);
   --shadow:
@@ -35,6 +38,9 @@
     --surface-solid: #17181c;
     --tint: rgba(255, 255, 255, 0.04);
     --hover: rgba(255, 255, 255, 0.06);
+    --tile: rgba(255, 255, 255, 0.07);
+    --sel-tile: rgba(75, 155, 255, 0.18);
+    --sel-tile-line: rgba(75, 155, 255, 0.32);
     --accent: #4b9bff;
     --sel: rgba(75, 155, 255, 0.16);
     --shadow:
@@ -110,17 +116,14 @@ body {
 body.is-open .idle { opacity: 0; pointer-events: none; }
 
 .mark {
-  width: 52px;
-  height: 52px;
-  border-radius: 13px;
-  display: grid;
-  place-items: center;
-  color: #fff;
-  background: #1b1d22;
-  box-shadow: 0 8px 20px -10px rgba(0, 0, 0, 0.5);
+  width: 56px;
+  height: 56px;
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, 0.45);
   margin-bottom: 10px;
 }
-.mark svg { width: 24px; height: 24px; }
+.mark img { width: 100%; height: 100%; display: block; object-fit: cover; }
 
 .idle h1 {
   margin: 0;
@@ -243,14 +246,17 @@ body.is-open .palette {
   flex: 0 0 auto;
 }
 
-.field-ico {
-  width: 17px;
-  height: 17px;
+/* 搜索框左侧的品牌小图（替掉原来的放大镜） */
+.field-mark {
+  width: 26px;
+  height: 26px;
   flex: 0 0 auto;
-  color: var(--ink-2);
-  transition: color 120ms ease;
+  border-radius: 7px;
+  border: 1px solid var(--hair-2);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.10);
+  object-fit: cover;
+  background: #fdf6ea;
 }
-.field:focus-within .field-ico { color: var(--accent); }
 
 #q {
   flex: 1 1 auto;
@@ -357,12 +363,12 @@ body.is-open .palette {
 
 .row {
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
+  grid-template-columns: 34px minmax(0, 1fr);
   align-items: center;
   gap: 12px;
   width: 100%;
-  min-height: 48px;
-  padding: 7px 10px;
+  min-height: 52px;
+  padding: 8px 10px;
   border: 0;
   border-radius: 8px;
   background: none;
@@ -377,11 +383,21 @@ body.is-open .palette {
 .row.is-sel { background: var(--sel); box-shadow: inset 0 0 0 1px rgba(10, 124, 255, 0.14); }
 .row:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 
-.row-ico {
-  width: 18px;
-  height: 18px;
-  color: var(--ink-2);
-  transition: color 120ms ease;
+/* 每个图标都装在一个正方形底块里（像 mac 的 app 图标位），选中才上色 */
+.row-tile {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--tile);
+  border: 1px solid var(--hair-2);
+  transition: background 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+.row-ico { width: 17px; height: 17px; color: var(--ink-2); }
+.row.is-sel .row-tile {
+  background: var(--sel-tile);
+  border-color: var(--sel-tile-line);
 }
 .row.is-sel .row-ico { color: var(--accent); }
 

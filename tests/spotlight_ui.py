@@ -188,6 +188,20 @@ def state_of(page):
                                   name: r.querySelector('.row-name').textContent,
                                   selected: r.classList.contains('is-sel')})),
             decorative: document.querySelectorAll('.row-chip,.tab-n,.field-tag,.deck').length,
+            fieldMark: (() => {
+                const m = document.querySelector('.field-mark');
+                if (!m) return null;
+                const r = m.getBoundingClientRect();
+                return {tag: m.tagName, ok: m.complete && m.naturalWidth > 0,
+                        w: Math.round(r.width), radius: parseFloat(getComputedStyle(m).borderTopLeftRadius)};
+            })(),
+            magnifier: document.querySelectorAll('.field-ico').length,
+            tiles: [...document.querySelectorAll('#list .row-tile')].map(t => {
+                const c = getComputedStyle(t), r = t.getBoundingClientRect();
+                return {w: Math.round(r.width), h: Math.round(r.height),
+                        radius: parseFloat(c.borderTopLeftRadius), bg: c.backgroundColor};
+            }),
+            app: body.dataset.app || '',
             emojiGlyphs: [...document.querySelectorAll('#list .row-ico')]
                             .filter(s => s.textContent.trim().length > 0).length,
             empty: !!document.querySelector('#list .list-empty'),
@@ -257,6 +271,20 @@ def run():
                   same_color(s["selIconColor"], s["accent"]) and s["accent"].startswith("#"),
                   "selIcon=%s accent=%s" % (s["selIconColor"], s["accent"]))
 
+            check("每个图标都有 34px 正方形底块（圆角 9px、非透明底）",
+                  len(s["tiles"]) == 10
+                  and {(t["w"], t["h"]) for t in s["tiles"]} == {(34, 34)}
+                  and {t["radius"] for t in s["tiles"]} == {9}
+                  and all(t["bg"].startswith("rgba(") and not t["bg"].endswith(", 0)")
+                          for t in s["tiles"]),
+                  "tiles=%d sample=%r" % (len(s["tiles"]), s["tiles"][:2]))
+
+            check("搜索框左侧是品牌 logo（图片已加载，26px、圆角 7px），不是放大镜",
+                  s["fieldMark"] is not None and s["fieldMark"]["tag"] == "IMG"
+                  and s["fieldMark"]["ok"] and s["fieldMark"]["w"] == 26
+                  and s["fieldMark"]["radius"] == 7 and s["magnifier"] == 0,
+                  "mark=%r magnifier=%d" % (s["fieldMark"], s["magnifier"]))
+
             check("毛玻璃：backdrop-filter 含 blur、半透明底、圆角 ≤ 20px",
                   "blur(" in s["backdrop"] and s["bg"].startswith("rgba(")
                   and 10 <= s["radius"] <= 20,
@@ -277,6 +305,20 @@ def run():
                   "right=%s left=%s"
                   % ([t["cat"] for t in s1["tabs"] if t["selected"]],
                      [t["cat"] for t in s2["tabs"] if t["selected"]]))
+
+            # Tab / Shift+Tab 切换分类
+            key(page, "Tab")
+            page.wait_for_timeout(220)
+            s_tab = state_of(page)
+            tab_cat = [t["cat"] for t in s_tab["tabs"] if t["selected"]][0]
+            key(page, "Shift+Tab")
+            page.wait_for_timeout(220)
+            s_tab2 = state_of(page)
+            back_cat = [t["cat"] for t in s_tab2["tabs"] if t["selected"]][0]
+            check("Tab / Shift+Tab 横向切换分类",
+                  tab_cat == "default" and back_cat == "all"
+                  and abs(s_tab["lineLeft"] - s_tab["activeLeft"]) <= 1,
+                  "tab=%s back=%s" % (tab_cat, back_cat))
 
             page.click('#tabs .tab[data-cat="life"]')
             page.wait_for_timeout(200)
@@ -399,6 +441,30 @@ def run():
                                      for x in rm["trans"].split(",")),
                   "trans=%s" % rm["trans"])
             ctx_rm.close()
+
+            # ------------------------------------------------ 应用内模式（?inapp=1）
+            ctx_app = browser.new_context(viewport={"width": 1280, "height": 800})
+            page_app = ctx_app.new_page()
+            app_errs = []
+            page_app.on("pageerror", lambda e: app_errs.append(str(e)))
+            page_app.goto(base + "/spotlight/?inapp=1", wait_until="load")
+            page_app.wait_for_selector("body[data-ready='1']", timeout=8000)
+            wait_overlay(page_app, True)
+            page_app.wait_for_timeout(300)
+            sa = state_of(page_app)
+            page_app.keyboard.press("Alt+d")
+            page_app.wait_for_timeout(280)
+            after_alt = state_of(page_app)
+            page_app.keyboard.press("Escape")
+            wait_overlay(page_app, False)
+            after_esc = state_of(page_app)
+            shot(page_app, "spotlight-inapp")
+            check("应用内模式：窗口一出现就是聚焦面板，页面不抢 Alt+D，Esc 收起面板",
+                  sa["app"] == "1" and sa["open"] and sa["focus"] == "q"
+                  and after_alt["open"] and (not after_esc["open"]) and not app_errs,
+                  "app=%s open=%s altOpen=%s escOpen=%s errs=%r"
+                  % (sa["app"], sa["open"], after_alt["open"], after_esc["open"], app_errs[:2]))
+            ctx_app.close()
 
             # ------------------------------------------------ 服务端路由
             route_proc, tmp, hbase = start_handler_server()

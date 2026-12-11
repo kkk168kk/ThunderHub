@@ -990,9 +990,16 @@ def toggle_window():
 
 
 def notify_window_shown(win):
-    """窗口被呼出后通知前端：搜索框就绪，用户可直接打字搜索。"""
+    """窗口被呼出后通知前端就绪。
+
+    「聚焦」界面（/spotlight）用 __spotlight.open() 直接把面板打开；
+    老网格界面（/）用 __bathubOnShow() 聚焦搜索框。
+    """
     try:
-        win.evaluate_js("window.__bathubOnShow && window.__bathubOnShow()")
+        win.evaluate_js(
+            "(window.__spotlight && window.__spotlight.open)"
+            " ? window.__spotlight.open()"
+            " : (window.__bathubOnShow && window.__bathubOnShow())")
     except Exception:
         pass
 
@@ -1189,13 +1196,14 @@ def main():
     if existing is not None:
         if WEBVIEW_AVAILABLE and _foreground_window():
             return
-        open_window(f"http://127.0.0.1:{existing}/")
+        open_window(f"http://127.0.0.1:{existing}/spotlight?inapp=1")
         return
 
     srv, port = _bind_server()
     if srv is None:
         return  # 端口全被占，放弃
-    url = f"http://127.0.0.1:{port}/"
+    # 主窗口直接加载「聚焦」界面（老网格界面仍保留在 / 上，供回归测试与回退）
+    url = f"http://127.0.0.1:{port}/spotlight?inapp=1"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
     if WEBVIEW_AVAILABLE:

@@ -9,6 +9,10 @@
 
   const $ = (sel, root = document) => root.querySelector(sel);
 
+  /* 应用内模式（server.py 打开窗口时带 ?inapp=1）：
+     由后端控制窗口显隐，页面自己不再抢 Alt+D；打开即呈现面板，Esc 收窗。 */
+  const inApp = new URLSearchParams(location.search).has("inapp");
+
   /* Lucide（24×24，stroke 风格）内联 path —— 只取用得到的图标 */
   const ICONS = {
     script: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
@@ -37,6 +41,14 @@
     svg.dataset.lucide = name;
     svg.innerHTML = ICONS[name] || ICONS.file;
     return svg;
+  }
+
+  /* 图标统一装在一个正方形底块里，视觉上是一排「app 图标」而不是散落的线条 */
+  function tileFor(kind) {
+    const tile = document.createElement("span");
+    tile.className = "row-tile";
+    tile.appendChild(icon(kind, "row-ico"));
+    return tile;
   }
 
   const el = {
@@ -207,7 +219,7 @@
       row.dataset.id = item.id;
       row.setAttribute("aria-label", item.name + "，" + KIND_LABEL[kind]);
 
-      row.appendChild(icon(kind, "row-ico"));
+      row.appendChild(tileFor(kind));
 
       const text = document.createElement("span");
       text.className = "row-text";
@@ -323,6 +335,16 @@
     state.open ? close() : open();
   }
 
+  /* 应用内：Esc 关面板并把窗口收回托盘（没有桥时退回只关面板） */
+  function hideWindow() {
+    close();
+    if (!inApp) return;
+    const api = window.pywebview && window.pywebview.api;
+    if (api && typeof api.hide_window === "function") {
+      try { api.hide_window(); } catch (_) { /* 忽略桥错误 */ }
+    }
+  }
+
   /* --------------------------------------------------------------- 事件 */
   function onInput() {
     state.query = el.input.value;
@@ -344,7 +366,7 @@
     const isToggle = e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey &&
       (e.key === "d" || e.key === "D" || e.code === "KeyD");
 
-    if (isToggle) {
+    if (isToggle && !inApp) {
       e.preventDefault();
       toggle();
       return;
@@ -358,8 +380,15 @@
         el.input.value = "";
         onInput();
       } else {
-        close();
+        hideWindow();
       }
+      return;
+    }
+
+    /* Tab / Shift+Tab：横向切换分类（用户要求的键盘路径） */
+    if (e.key === "Tab") {
+      e.preventDefault();
+      cycleCat(e.shiftKey ? -1 : 1);
       return;
     }
 
@@ -394,6 +423,8 @@
       renderList();
       el.body.dataset.ready = "1";
       el.body.dataset.source = state.dataSource;
+      el.body.dataset.app = inApp ? "1" : "0";
+      if (inApp) open();   // 应用内：窗口一出现就直接是聚焦面板
     })
     .catch(() => {
       el.body.dataset.ready = "1";
