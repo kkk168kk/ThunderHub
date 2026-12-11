@@ -28,7 +28,7 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 
 ### 界面实验：「聚焦」（Apple / macOS 风格）
 
-> 独立实验，**不改动主界面**：`spotlight/` 里另做了一套毛玻璃聚焦界面，参照 Spotlight / Command+空格 呼出搜索的手感。
+> 独立实验，**不改动主界面**：`spotlight/` 里另做了一套聚焦界面——中性灰阶 + 单一系统蓝 + Lucide 线性图标，参照 Spotlight / Command+空格 呼出搜索的手感。
 
 ![聚焦界面](docs/screenshots/spotlight.png)
 

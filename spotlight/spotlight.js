@@ -1,48 +1,68 @@
 /* ============================================================================
-   Thunder·HUB — 「聚焦」界面交互
-   纯原生 JS（可直接 file:// 打开）。数据来源：
-     1) 由 server.py 的 /spotlight 路由提供服务时 → 读取 /api/items + /api/cats（真实数据）
-     2) 直接打开文件 → 使用 mock-data.js 的演示数据
-   交互：Alt+D 呼出/收起、↑↓ 选择、←→ 切换分类、Enter 打开、Esc 清空/关闭。
+   Thunder·HUB —「聚焦」交互
+   纯原生 JS，可直接 file:// 打开。
+   图标：Lucide（内联 path，不联网、本地可用）。
+   数据：服务端环境下读 /api/items + /api/cats，否则用 mock-data.js。
    ========================================================================== */
 (() => {
   "use strict";
 
   const $ = (sel, root = document) => root.querySelector(sel);
 
-  const KIND = {
-    script: { glyph: "›_", label: "脚本" },
-    app: { glyph: "▣", label: "程序" },
-    folder: { glyph: "❏", label: "文件夹" },
-    link: { glyph: "◈", label: "网址" },
-    shortcut: { glyph: "↗", label: "快捷方式" },
-    file: { glyph: "▤", label: "文件" }
+  /* Lucide（24×24，stroke 风格）内联 path —— 只取用得到的图标 */
+  const ICONS = {
+    script: '<polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/>',
+    app: '<rect width="20" height="16" x="2" y="4" rx="2"/><path d="M10 4v4"/><path d="M2 8h20"/><path d="M6 4v4"/>',
+    folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+    link: '<path d="M9 17H7A5 5 0 0 1 7 7h2"/><path d="M15 7h2a5 5 0 1 1 0 10h-2"/><line x1="8" x2="16" y1="12" y2="12"/>',
+    shortcut: '<path d="M7 7h10v10"/><path d="M7 17 17 7"/>',
+    file: '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/>'
   };
+
+  const KIND_LABEL = {
+    script: "脚本", app: "程序", folder: "文件夹",
+    link: "网址", shortcut: "快捷方式", file: "文件"
+  };
+
+  function icon(name, cls) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("fill", "none");
+    svg.setAttribute("stroke", "currentColor");
+    svg.setAttribute("stroke-width", "1.75");
+    svg.setAttribute("stroke-linecap", "round");
+    svg.setAttribute("stroke-linejoin", "round");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("class", cls);
+    svg.dataset.lucide = name;
+    svg.innerHTML = ICONS[name] || ICONS.file;
+    return svg;
+  }
 
   const el = {
     body: document.body,
-    overlay: $("#overlay"),
-    panel: $("#panel"),
+    scrim: $("#scrim"),
+    palette: $("#palette"),
     input: $("#q"),
     clearBtn: $("#clearBtn"),
     tabs: $("#tabs"),
-    ind: $("#tabsInd"),
+    line: $("#tabsLine"),
     list: $("#list"),
     status: $("#status"),
     toast: $("#toast")
   };
 
+  const ALL = { id: "all", name: "全部" };
+
   const state = {
     open: false,
     items: [],
-    cats: [],
-    active: "all",
+    cats: [ALL],
+    active: ALL.id,
     query: "",
     sel: 0,
     dataSource: "mock"
   };
-
-  const ALL = { id: "all", name: "全部" };
 
   /* ------------------------------------------------------------- 数据加载 */
   const isHttp = () => /^https?:$/.test(location.protocol);
@@ -50,13 +70,13 @@
   async function loadData() {
     if (isHttp()) {
       try {
-        const [resItems, resCats] = await Promise.all([
+        const [rItems, rCats] = await Promise.all([
           fetch("/api/items", { cache: "no-store" }),
           fetch("/api/cats", { cache: "no-store" })
         ]);
-        if (resItems.ok && resCats.ok) {
-          const items = await resItems.json();
-          const cats = await resCats.json();
+        if (rItems.ok && rCats.ok) {
+          const items = await rItems.json();
+          const cats = await rCats.json();
           if (Array.isArray(items) && items.length && Array.isArray(cats) && cats.length) {
             state.dataSource = "server";
             return { items, cats };
@@ -72,8 +92,8 @@
 
   const catName = (id) => {
     if (id === ALL.id) return ALL.name;
-    const c = state.cats.find((x) => x.id === id);
-    return c ? c.name : id;
+    const hit = state.cats.find((c) => c.id === id);
+    return hit ? hit.name : id;
   };
 
   /* --------------------------------------------------------------- 过滤 */
@@ -81,11 +101,9 @@
 
   function matches(item, q) {
     if (!q) return true;
-    return (
-      norm(item.name).includes(q) ||
-      norm(item.path).includes(q) ||
-      norm(catName(item.cat)).includes(q)
-    );
+    return norm(item.name).includes(q) ||
+           norm(item.path).includes(q) ||
+           norm(catName(item.cat)).includes(q);
   }
 
   function itemsFor(catId, q = norm(state.query)) {
@@ -93,7 +111,7 @@
   }
 
   /* --------------------------------------------------------------- 渲染 */
-  function fragWithMark(text, q) {
+  function highlighted(text, q) {
     const frag = document.createDocumentFragment();
     const src = String(text || "");
     if (!q) {
@@ -102,131 +120,106 @@
     }
     const low = src.toLowerCase();
     let from = 0;
-    let hit = low.indexOf(q, from);
-    if (hit < 0) {
+    let at = low.indexOf(q, from);
+    if (at < 0) {
       frag.appendChild(document.createTextNode(src));
       return frag;
     }
-    while (hit >= 0) {
-      if (hit > from) frag.appendChild(document.createTextNode(src.slice(from, hit)));
+    while (at >= 0) {
+      if (at > from) frag.appendChild(document.createTextNode(src.slice(from, at)));
       const mark = document.createElement("mark");
-      mark.textContent = src.slice(hit, hit + q.length);
+      mark.textContent = src.slice(at, at + q.length);
       frag.appendChild(mark);
-      from = hit + q.length;
-      hit = low.indexOf(q, from);
+      from = at + q.length;
+      at = low.indexOf(q, from);
     }
     if (from < src.length) frag.appendChild(document.createTextNode(src.slice(from)));
     return frag;
   }
 
   function renderCats() {
-    const q = norm(state.query);
     el.tabs.querySelectorAll(".tab").forEach((t) => t.remove());
-    const ind = el.ind;
 
     state.cats.forEach((cat) => {
-      const n = itemsFor(cat.id, q).length;
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "tab";
-      btn.dataset.cat = cat.id;
-      btn.setAttribute("role", "tab");
-      btn.setAttribute("aria-selected", String(cat.id === state.active));
-      btn.tabIndex = cat.id === state.active ? 0 : -1;
-
-      const name = document.createElement("span");
-      name.textContent = cat.name;
-      const count = document.createElement("span");
-      count.className = "tab-n";
-      count.textContent = String(n);
-
-      btn.append(name, count);
-      btn.addEventListener("click", () => setActive(cat.id));
-      el.tabs.insertBefore(btn, ind);
+      const tab = document.createElement("button");
+      tab.type = "button";
+      tab.className = "tab";
+      tab.dataset.cat = cat.id;
+      tab.setAttribute("role", "tab");
+      const on = cat.id === state.active;
+      tab.setAttribute("aria-selected", String(on));
+      tab.tabIndex = on ? 0 : -1;
+      tab.textContent = cat.name;
+      tab.addEventListener("click", () => setActive(cat.id));
+      el.tabs.insertBefore(tab, el.line);
     });
 
-    positionInd();
+    placeLine();
   }
 
-  function positionInd() {
+  function placeLine() {
     const active = el.tabs.querySelector('.tab[aria-selected="true"]');
     if (!active) return;
-    const pad = 3;
-    el.ind.style.width = active.offsetWidth + "px";
-    el.ind.style.left = active.offsetLeft - pad + "px";
-    if (typeof active.scrollIntoView === "function") {
-      active.scrollIntoView({ block: "nearest", inline: "nearest" });
-    }
+    el.line.style.left = active.offsetLeft + "px";
+    el.line.style.width = active.offsetWidth + "px";
+    active.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+
+  function setStatus(count) {
+    const src = state.dataSource === "server" ? "本机" : "演示";
+    el.status.textContent = state.query
+      ? count + " 项结果"
+      : src + " · " + count + " 项";
   }
 
   function renderList() {
     const q = norm(state.query);
     const rows = itemsFor(state.active, q);
-
     el.list.textContent = "";
 
     if (!rows.length) {
       const box = document.createElement("div");
       box.className = "list-empty";
-      const t = document.createElement("div");
-      t.className = "le-title";
-      const s = document.createElement("div");
-      s.className = "le-sub";
+      const title = document.createElement("div");
+      title.className = "le-title";
+      const sub = document.createElement("div");
+      sub.className = "le-sub";
       if (q) {
-        t.textContent = "没有找到「" + state.query + "」";
-        s.textContent = "换个关键词，或切换上面的分类看看";
+        title.textContent = "没有找到「" + state.query + "」";
+        sub.textContent = "换个关键词，或切换上面的分类";
       } else {
-        t.textContent = "「" + catName(state.active) + "」还是空的";
-        s.textContent = "把这个分类要用的东西拖进来，下次按 Alt+D 就能找到";
+        title.textContent = "「" + catName(state.active) + "」是空的";
+        sub.textContent = "把要用的东西拖进这个分类，下次 Alt+D 就能找到";
       }
-      box.append(t, s);
+      box.append(title, sub);
       el.list.appendChild(box);
-      setStatus("0 项");
+      setStatus(0);
       return;
     }
 
     state.sel = Math.max(0, Math.min(state.sel, rows.length - 1));
 
     rows.forEach((item, i) => {
-      const kind = KIND[item.kind] || KIND.file;
+      const kind = ICONS[item.kind] ? item.kind : "file";
       const row = document.createElement("button");
       row.type = "button";
       row.className = "row" + (i === state.sel ? " is-sel" : "");
       row.dataset.id = item.id;
-      row.style.setProperty("--i", String(i));
-      row.setAttribute("aria-label", item.name + "，" + kind.label);
+      row.setAttribute("aria-label", item.name + "，" + KIND_LABEL[kind]);
 
-      const ico = document.createElement("span");
-      ico.className = "row-ico k-" + (KIND[item.kind] ? item.kind : "file");
-      ico.textContent = kind.glyph;
+      row.appendChild(icon(kind, "row-ico"));
 
       const text = document.createElement("span");
       text.className = "row-text";
-      const nm = document.createElement("span");
-      nm.className = "row-name";
-      nm.appendChild(fragWithMark(item.name, q));
-      const pth = document.createElement("span");
-      pth.className = "row-path";
-      pth.appendChild(fragWithMark(item.path, q));
-      text.append(nm, pth);
+      const name = document.createElement("span");
+      name.className = "row-name";
+      name.appendChild(highlighted(item.name, q));
+      const path = document.createElement("span");
+      path.className = "row-path";
+      path.appendChild(highlighted(item.path, q));
+      text.append(name, path);
+      row.appendChild(text);
 
-      const chip = document.createElement("span");
-      chip.className = "row-chip";
-      chip.textContent = kind.label;
-
-      const chev = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      chev.setAttribute("viewBox", "0 0 24 24");
-      chev.setAttribute("class", "row-chev");
-      chev.setAttribute("fill", "none");
-      chev.setAttribute("stroke", "currentColor");
-      chev.setAttribute("stroke-width", "2.2");
-      chev.setAttribute("stroke-linecap", "round");
-      chev.setAttribute("aria-hidden", "true");
-      const p = document.createElementNS("http://www.w3.org/2000/svg", "path");
-      p.setAttribute("d", "M9 5l7 7-7 7");
-      chev.appendChild(p);
-
-      row.append(ico, text, chip, chev);
       row.addEventListener("mouseenter", () => {
         state.sel = i;
         paintSelection();
@@ -235,20 +228,16 @@
       el.list.appendChild(row);
     });
 
-    setStatus(rows.length + " 项");
+    setStatus(rows.length);
     paintSelection();
   }
 
   function paintSelection() {
-    el.list.querySelectorAll(".row").forEach((r, i) => {
-      r.classList.toggle("is-sel", i === state.sel);
+    el.list.querySelectorAll(".row").forEach((row, i) => {
+      row.classList.toggle("is-sel", i === state.sel);
     });
     const cur = el.list.querySelectorAll(".row")[state.sel];
     if (cur) cur.scrollIntoView({ block: "nearest" });
-  }
-
-  function setStatus(text) {
-    el.status.textContent = text;
   }
 
   /* --------------------------------------------------------------- 行为 */
@@ -261,15 +250,14 @@
       t.setAttribute("aria-selected", String(on));
       t.tabIndex = on ? 0 : -1;
     });
-    positionInd();
+    placeLine();
     renderList();
   }
 
   function cycleCat(delta) {
     const i = state.cats.findIndex((c) => c.id === state.active);
     if (i < 0) return;
-    const next = (i + delta + state.cats.length) % state.cats.length;
-    setActive(state.cats[next].id);
+    setActive(state.cats[(i + delta + state.cats.length) % state.cats.length].id);
   }
 
   function moveSel(delta) {
@@ -287,8 +275,8 @@
     requestAnimationFrame(() => el.toast.classList.add("is-show"));
     toastTimer = setTimeout(() => {
       el.toast.classList.remove("is-show");
-      setTimeout(() => { el.toast.hidden = true; }, 200);
-    }, 1700);
+      setTimeout(() => { el.toast.hidden = true; }, 180);
+    }, 1600);
   }
 
   async function openItem(item) {
@@ -301,13 +289,8 @@
         body: JSON.stringify({ id: item.id })
       });
     } catch (_) {
-      /* 打不开时只保留提示，不打断界面 */
+      /* 打不开时只保留提示 */
     }
-  }
-
-  function setTagHint() {
-    const tag = $(".field-tag");
-    if (tag) tag.textContent = state.dataSource === "server" ? "本机" : "演示";
   }
 
   /* --------------------------------------------------------------- 开关 */
@@ -320,11 +303,10 @@
     el.input.value = "";
     el.clearBtn.hidden = true;
     el.body.classList.add("is-open");
-    el.overlay.setAttribute("aria-hidden", "false");
     renderCats();
     renderList();
     requestAnimationFrame(() => {
-      positionInd();
+      placeLine();
       el.input.focus();
       el.input.setSelectionRange(0, 0);
     });
@@ -334,7 +316,6 @@
     if (!state.open) return;
     state.open = false;
     el.body.classList.remove("is-open");
-    el.overlay.setAttribute("aria-hidden", "true");
     el.input.blur();
   }
 
@@ -382,44 +363,25 @@
       return;
     }
 
-    if (e.key === "ArrowDown") {
-      e.preventDefault();
-      moveSel(1);
-      return;
-    }
-    if (e.key === "ArrowUp") {
-      e.preventDefault();
-      moveSel(-1);
-      return;
-    }
-    if (e.key === "ArrowRight") {
-      e.preventDefault();
-      cycleCat(1);
-      return;
-    }
-    if (e.key === "ArrowLeft") {
-      e.preventDefault();
-      cycleCat(-1);
-      return;
-    }
+    if (e.key === "ArrowDown") { e.preventDefault(); moveSel(1); return; }
+    if (e.key === "ArrowUp") { e.preventDefault(); moveSel(-1); return; }
+    if (e.key === "ArrowRight") { e.preventDefault(); cycleCat(1); return; }
+    if (e.key === "ArrowLeft") { e.preventDefault(); cycleCat(-1); return; }
+
     if (e.key === "Enter") {
       const row = el.list.querySelectorAll(".row")[state.sel];
-      if (row) {
-        e.preventDefault();
-        const item = state.items.find((it) => it.id === row.dataset.id);
-        if (item) openItem(item);
-      }
+      if (!row) return;
+      e.preventDefault();
+      const item = state.items.find((it) => it.id === row.dataset.id);
+      if (item) openItem(item);
     }
   });
 
-  el.overlay.addEventListener("mousedown", (e) => {
-    if (e.target === el.overlay) close();
-  });
-
-  el.panel.addEventListener("mousedown", (e) => e.stopPropagation());
+  el.scrim.addEventListener("mousedown", close);
+  el.palette.addEventListener("mousedown", (e) => e.stopPropagation());
 
   window.addEventListener("resize", () => {
-    if (state.open) positionInd();
+    if (state.open) placeLine();
   });
 
   /* --------------------------------------------------------------- 启动 */
@@ -430,15 +392,14 @@
       if (!state.cats.some((c) => c.id === state.active)) state.active = state.cats[0].id;
       renderCats();
       renderList();
-      setTagHint();
-      document.body.dataset.ready = "1";
-      document.body.dataset.source = state.dataSource;
+      el.body.dataset.ready = "1";
+      el.body.dataset.source = state.dataSource;
     })
     .catch(() => {
-      document.body.dataset.ready = "1";
+      el.body.dataset.ready = "1";
     });
 
-  /* 供自动化测试/调试使用（不影响界面逻辑） */
+  /* 供自动化测试/调试使用 */
   window.__spotlight = {
     state,
     open,
