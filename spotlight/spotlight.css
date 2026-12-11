@@ -168,13 +168,14 @@ body.is-open .palette {
 }
 #q::placeholder { color: var(--ink-2); opacity: 1; }
 
-.clear {
+/* 右上角 ×：关闭面板（应用内同时把窗口收回托盘） */
+.close {
   flex: 0 0 auto;
-  width: 20px;
-  height: 20px;
-  padding: 3px;
+  width: 22px;
+  height: 22px;
+  padding: 4px;
   border: 0;
-  border-radius: 50%;
+  border-radius: 6px;
   background: transparent;
   color: var(--ink-2);
   cursor: pointer;
@@ -182,8 +183,9 @@ body.is-open .palette {
   place-items: center;
   transition: background 120ms ease, color 120ms ease;
 }
-.clear:hover { background: var(--hover); color: var(--ink); }
-.clear svg { width: 100%; height: 100%; }
+.close:hover { background: var(--hover); color: var(--ink); }
+.close:active { transform: scale(0.94); }
+.close svg { width: 100%; height: 100%; }
 
 /* ------------------------------------------------------------- 分类 Tab */
 .tabs {
@@ -353,6 +355,25 @@ body.is-open .palette {
 }
 .foot-keys span { display: inline-flex; align-items: center; gap: 3px; }
 .foot-keys b { font-weight: 600; color: var(--ink); }
+
+/* 管理入口：打开收藏管理窗口（分类/改名/添加/删除） */
+.manage {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 2px;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--ink-2);
+  font: inherit;
+  font-size: 11px;
+  cursor: pointer;
+  transition: background 120ms ease, color 120ms ease;
+}
+.manage:hover { background: var(--hover); color: var(--ink); }
+.manage svg { width: 13px; height: 13px; }
 
 /* ------------------------------------------------------------------ toast */
 .toast {

@@ -820,6 +820,33 @@ def _resolve_main_hwnd():
     return best[0]
 
 
+def _hwnd_by_title(title):
+    """按窗口标题在本进程内找顶层窗口（取面积最大的那个）。"""
+    import ctypes
+    from ctypes import wintypes
+    u = ctypes.windll.user32
+    pid = os.getpid()
+    best = [0, 0]
+
+    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
+    def _cb(h, lp):
+        p = wintypes.DWORD()
+        u.GetWindowThreadProcessId(h, ctypes.byref(p))
+        if p.value == pid:
+            buf = ctypes.create_unicode_buffer(256)
+            u.GetWindowTextW(h, buf, 256)
+            if buf.value == title:
+                rc = wintypes.RECT()
+                u.GetWindowRect(h, ctypes.byref(rc))
+                area = (rc.right - rc.left) * (rc.bottom - rc.top)
+                if area > best[1]:
+                    best[0], best[1] = h, area
+        return True
+
+    u.EnumWindows(_cb, 0)
+    return best[0]
+
+
 def _main_hwnd():
     """优先用运行期解析出的主窗口句柄，失效就重新解析。"""
     import ctypes
@@ -828,6 +855,44 @@ def _main_hwnd():
         return _MAIN_HWND[0]
     _MAIN_HWND[0] = _resolve_main_hwnd()
     return _MAIN_HWND[0]
+
+
+def round_window_corners(hwnd, radius=14):
+    """圆角窗口。
+
+    Win11：顺便让 DWM 用系统圆角（更自然）；
+    Win10：DWM 不支持，改用 SetWindowRgn 把窗口裁成圆角矩形（内容由系统裁切）。
+    """
+    if not hwnd:
+        return False
+    try:
+        import ctypes
+        from ctypes import wintypes
+        pref = ctypes.c_int(2)  # DWMWCP_ROUND
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(
+            wintypes.HWND(hwnd), ctypes.c_int(33),  # DWMWA_WINDOW_CORNER_PREFERENCE
+            ctypes.byref(pref), ctypes.sizeof(pref))
+    except Exception:
+        pass
+    try:
+        import ctypes
+        from ctypes import wintypes
+        u = ctypes.windll.user32
+        rc = wintypes.RECT()
+        u.GetWindowRect(hwnd, ctypes.byref(rc))
+        w = rc.right - rc.left
+        h = rc.bottom - rc.top
+        if w <= 0 or h <= 0:
+            return False
+        # +1 保证右/下边不被切掉 1px（GDI 右开区间）
+        rgn = ctypes.windll.gdi32.CreateRoundRectRgn(
+            0, 0, w + 1, h + 1, radius * 2, radius * 2)
+        if not rgn:
+            return False
+        u.SetWindowRgn(wintypes.HWND(hwnd), rgn, True)
+        return True
+    except Exception:
+        return False
 
 
 def _foreground_window():
@@ -845,14 +910,35 @@ def _foreground_window():
 class JsApi:
     """Exposed to the page as window.pywebview.api (custom title bar)."""
 
-    def __init__(self):
+    def __init__(self, title=None):
         self._win = None
         self._max = False
         self._prev = None
+        self._title = title or WIN_TITLE
+
+    def _hwnd(self):
+        if self._title == WIN_TITLE:
+            return _main_hwnd()
+        return _hwnd_by_title(self._title)
+
+    def drag_window(self):
+        """把「长按面板空白处」交给系统做窗口拖动（松手即结束）。"""
+        import ctypes
+        h = self._hwnd()
+        if not h:
+            return False
+        u = ctypes.windll.user32
+        u.ReleaseCapture()
+        u.PostMessageW(h, 0xA1, 2, 0)  # WM_NCLBUTTONDOWN + HTCAPTION
+        return True
+
+    def open_manager(self):
+        """打开收藏管理窗口（老网格界面：分类/改名/添加/删除/排序等都在那里）。"""
+        return open_manager_window()
 
     def minimize(self):
         import ctypes
-        h = _main_hwnd()
+        h = self._hwnd()
         if h:
             ctypes.windll.user32.ShowWindow(h, 6)  # SW_MINIMIZE
 
@@ -861,7 +947,7 @@ class JsApi:
         import ctypes
         from ctypes import wintypes
         u = ctypes.windll.user32
-        h = _main_hwnd()
+        h = self._hwnd()
         if not h:
             return self._max
         if self._max and self._prev:
@@ -1216,6 +1302,39 @@ def main():
         _run_browser_fallback(url)
 
 
+MANAGER_TITLE = "Thunder·HUB 收藏管理"
+_MANAGER = {"win": None, "url": None}
+
+
+def open_manager_window():
+    """管理窗口：加载老网格界面（分类 / 改名 / 添加 / 删除 / 排序 / 设置）。"""
+    url = _MANAGER.get("url")
+    if not url:
+        return False
+    win = _MANAGER.get("win")
+    if win is not None:
+        try:
+            win.show()
+            win.restore()
+            return True
+        except Exception:
+            _MANAGER["win"] = None
+    try:
+        api = JsApi(MANAGER_TITLE)
+        w = webview.create_window(
+            MANAGER_TITLE, url,
+            width=1080, height=760, min_size=(760, 480), js_api=api)
+        api._win = w
+        _MANAGER["win"] = w
+        try:
+            w.events.loaded += lambda: round_window_corners(_hwnd_by_title(MANAGER_TITLE))
+        except Exception:
+            pass
+        return True
+    except Exception:
+        return False
+
+
 def _run_webview(url):
     settings = load_settings()
     win_state = settings.get("win") or {}
@@ -1232,6 +1351,11 @@ def _run_webview(url):
         hidden=bool(settings.get("start_hidden")),
     )
     api._win = win
+    _MANAGER["url"] = url.replace("/spotlight?inapp=1", "/")
+    try:
+        win.events.loaded += lambda: round_window_corners(_main_hwnd())
+    except Exception:
+        pass
 
     # 位置在启动后再恢复（create_window 传 x/y 会把窗口挤成细条）；
     # 坐标不合法（最小化哨兵 / 屏幕外 / 显示器已拔掉）时居中到主屏。
@@ -1270,6 +1394,7 @@ def _run_webview(url):
     win.events.resized += lambda w_, h_: (
         _schedule_save(w=w_, h=h_) if (w_ >= 500 and h_ >= 400) else None)
     win.events.moved += lambda x, y: _schedule_save(x=x, y=y)
+    win.events.resized += lambda w_, h_: round_window_corners(_main_hwnd())
 
     # 启动后解析并锁定真正的主窗口句柄
     win.events.loaded += lambda: _main_hwnd()

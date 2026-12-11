@@ -57,7 +57,8 @@
     body: document.body,
     palette: $("#palette"),
     input: $("#q"),
-    clearBtn: $("#clearBtn"),
+    closeBtn: $("#closeBtn"),
+    manageBtn: $("#manageBtn"),
     tabs: $("#tabs"),
     line: $("#tabsLine"),
     list: $("#list"),
@@ -314,7 +315,6 @@
     state.active = ALL.id;
     state.sel = 0;
     el.input.value = "";
-    el.clearBtn.hidden = true;
     el.body.classList.add("is-open");
     renderCats();
     renderList();
@@ -322,6 +322,8 @@
       placeLine();
       el.input.focus();
       el.input.setSelectionRange(0, 0);
+      // WebView2 有时要等窗口真正拿到焦点，补一次
+      setTimeout(() => { if (state.open) el.input.focus(); }, 80);
     });
   }
 
@@ -350,17 +352,27 @@
   function onInput() {
     state.query = el.input.value;
     state.sel = 0;
-    el.clearBtn.hidden = !state.query;
     renderCats();
     renderList();
   }
 
   el.input.addEventListener("input", onInput);
 
-  el.clearBtn.addEventListener("click", () => {
-    el.input.value = "";
-    onInput();
-    el.input.focus();
+  /* 右上角 ×：关闭面板；应用内同时把窗口收回托盘 */
+  el.closeBtn.addEventListener("click", hideWindow);
+
+  /* 管理入口：打开老网格界面做分类/改名/添加/删除/排序（独立窗口） */
+  el.manageBtn.addEventListener("click", () => {
+    const api = window.pywebview && window.pywebview.api;
+    if (api && typeof api.open_manager === "function") {
+      try { api.open_manager(); } catch (_) { /* 忽略桥错误 */ }
+      return;
+    }
+    if (/^https?:$/.test(location.protocol)) {
+      location.href = "/";
+      return;
+    }
+    showToast("在应用里可用：管理收藏");
   });
 
   document.addEventListener("keydown", (e) => {
@@ -408,6 +420,38 @@
   });
 
   el.palette.addEventListener("mousedown", (e) => e.stopPropagation());
+
+  /* 窗口重新拿到焦点时，焦点回到搜索框：呼出后直接打字 */
+  window.addEventListener("focus", () => {
+    if (state.open && document.activeElement !== el.input) el.input.focus();
+  });
+
+  /* 长按面板空白处 → 交给系统拖动窗口（输入框/按钮/行 不参与） */
+  const NO_DRAG = "input,button,a,textarea,select,.row,.tab,.close,.manage";
+  el.palette.addEventListener("pointerdown", (e) => {
+    if (e.button !== 0 || (e.target.closest && e.target.closest(NO_DRAG))) return;
+    const sx = e.clientX, sy = e.clientY;
+    let timer = null;
+    const cleanup = () => {
+      if (timer) { clearTimeout(timer); timer = null; }
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", cleanup);
+    };
+    const onMove = (ev) => {
+      if (Math.abs(ev.clientX - sx) > 4 || Math.abs(ev.clientY - sy) > 4) cleanup();
+    };
+    timer = setTimeout(() => {
+      timer = null;
+      const api = window.pywebview && window.pywebview.api;
+      if (api && typeof api.drag_window === "function") {
+        try { api.drag_window(); } catch (_) { /* 忽略桥错误 */ }
+      }
+    }, 220);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", cleanup);
+  });
+
+  if (inApp) el.palette.title = "按住空白处可拖动窗口";
 
   window.addEventListener("resize", () => {
     if (state.open) placeLine();

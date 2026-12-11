@@ -23,8 +23,8 @@
       <input id="q" type="text" autocomplete="off" spellcheck="false"
              placeholder="搜索收藏、分类或路径" aria-label="搜索收藏、分类或路径"
              aria-controls="list">
-      <button class="clear" id="clearBtn" type="button" aria-label="清空搜索" hidden>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+      <button class="close" id="closeBtn" type="button" title="关闭（Esc）" aria-label="关闭">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
              stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
       </button>
     </div>
@@ -42,6 +42,14 @@
         <span><b>↑</b><b>↓</b> 选择</span>
         <span><b>Enter</b> 打开</span>
         <span><b>Esc</b> 关闭</span>
+        <button class="manage" id="manageBtn" type="button" title="管理收藏（分类、改名、添加、删除）">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="7" height="7" x="3" y="3" rx="1.5"/><rect width="7" height="7" x="14" y="3" rx="1.5"/>
+            <rect width="7" height="7" x="14" y="14" rx="1.5"/><rect width="7" height="7" x="3" y="14" rx="1.5"/>
+          </svg>
+          <span>管理</span>
+        </button>
       </span>
     </footer>
   </section>

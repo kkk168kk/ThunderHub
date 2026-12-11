@@ -206,6 +206,12 @@ def state_of(page):
                         w: Math.round(r.width), radius: parseFloat(getComputedStyle(m).borderTopLeftRadius)};
             })(),
             magnifier: document.querySelectorAll('.field-ico').length,
+            closeBtn: (() => {
+                const b = document.querySelector('#closeBtn');
+                return b ? {label: b.getAttribute('aria-label'), title: b.title} : null;
+            })(),
+            manageBtn: !!document.querySelector('#manageBtn'),
+            clearBtn: !!document.querySelector('#clearBtn'),
             tiles: [...document.querySelectorAll('#list .row-tile')].map(t => {
                 const c = getComputedStyle(t), r = t.getBoundingClientRect();
                 return {w: Math.round(r.width), h: Math.round(r.height),
@@ -294,6 +300,14 @@ def run():
                   and s["fieldMark"]["ok"] and s["fieldMark"]["w"] == 26
                   and s["fieldMark"]["radius"] == 7 and s["magnifier"] == 0,
                   "mark=%r magnifier=%d" % (s["fieldMark"], s["magnifier"]))
+
+            check("右上角 × 是关闭按钮（不是清空）",
+                  s["closeBtn"] is not None and s["closeBtn"]["label"] == "关闭"
+                  and s["clearBtn"] is False,
+                  "close=%r" % (s["closeBtn"],))
+
+            check("底栏有「管理」入口",
+                  s["manageBtn"], "manage=%s" % s["manageBtn"])
 
             check("没有底框：面板铺满视口，无圆角/描边/阴影/模糊，实底不透明",
                   s["frames"] == 0
@@ -490,6 +504,93 @@ def run():
                   "frames=%d box=%r vw/vh=%r/%r radius=%s shadow=%r"
                   % (sa["frames"], sa["box"], sa["vw"], sa["vh"], sa["radius"], sa["shadow"]))
             ctx_app.close()
+
+            # ------------------------------ 假桥：× 关闭 / 长按拖拽 / 管理 / 聚焦
+            ctx_b = browser.new_context(viewport={"width": 1280, "height": 800})
+            ctx_b.add_init_script(
+                "window.__calls = [];"
+                "window.pywebview = {api: {"
+                "  drag_window: function(){ window.__calls.push('drag'); return true; },"
+                "  open_manager: function(){ window.__calls.push('manage'); return true; },"
+                "  hide_window: function(){ window.__calls.push('hide'); }"
+                "}};")
+            pb = ctx_b.new_page()
+            berrs = []
+            pb.on("pageerror", lambda e: berrs.append(str(e)))
+            pb.goto(base + "/spotlight/?inapp=1", wait_until="load")
+            pb.wait_for_selector("body[data-ready='1']", timeout=8000)
+            wait_overlay(pb, True)
+            pb.wait_for_timeout(280)
+
+            # 桌面桥存在 + 页面干净打开
+            started = pb.evaluate("() => ({open: document.body.classList.contains('is-open'),"
+                                  " focus: document.activeElement.id})")
+
+            # ① 点 × → 调用 hide_window 并且面板关闭
+            pb.click("#closeBtn")
+            pb.wait_for_timeout(200)
+            after_close = pb.evaluate("() => ({calls: window.__calls.slice(),"
+                                      " open: document.body.classList.contains('is-open')})")
+
+            # ② 重新呼出：直接打字（不需要先点输入框）
+            pb.evaluate("() => window.__spotlight.open()")
+            wait_overlay(pb, True)
+            pb.wait_for_timeout(220)
+            pb.keyboard.type("f")
+            pb.wait_for_timeout(160)
+            typed = pb.evaluate("() => ({value: document.querySelector('#q').value,"
+                                " focus: document.activeElement.id})")
+
+            # ③ 长按面板空白处 → 调用 drag_window；点按钮不触发
+            pb.evaluate("() => { window.__calls = []; }")
+            pb.mouse.move(8, 6)
+            pb.mouse.down()
+            pb.wait_for_timeout(320)
+            pb.mouse.up()
+            drag_calls = pb.evaluate("() => window.__calls.slice()")
+            pb.click("#closeBtn")  # 让面板先关上，避免按钮被拖动遮住
+            pb.wait_for_timeout(150)
+            pb.evaluate("() => { window.__calls = []; }")
+            pb.evaluate("() => window.__spotlight.open()")
+            wait_overlay(pb, True)
+            pb.wait_for_timeout(200)
+            pb.click("#closeBtn")
+            pb.wait_for_timeout(150)
+            close_on_button = pb.evaluate("() => window.__calls.slice()")
+
+            # ④ 管理入口
+            pb.evaluate("() => { window.__calls = []; }")
+            pb.evaluate("() => window.__spotlight.open()")
+            wait_overlay(pb, True)
+            pb.wait_for_timeout(200)
+            pb.click("#manageBtn")
+            pb.wait_for_timeout(150)
+            manage_calls = pb.evaluate("() => window.__calls.slice()")
+
+            # ⑤ 窗口重新获得焦点 → 光标回到搜索框
+            pb.evaluate("() => document.querySelector('#q').blur()")
+            pb.evaluate("() => window.dispatchEvent(new Event('focus'))")
+            pb.wait_for_timeout(120)
+            refocus = pb.evaluate("() => document.activeElement.id")
+
+            check("点右上角 × 会关闭（应用内调用 hide_window）",
+                  after_close["calls"] == ["hide"] and not after_close["open"],
+                  "calls=%r open=%s" % (after_close["calls"], after_close["open"]))
+
+            check("呼出后不用点搜索框，直接打字就进输入框",
+                  started["focus"] == "q" and typed["value"] == "f" and typed["focus"] == "q",
+                  "started=%r typed=%r" % (started, typed))
+
+            check("长按面板空白处会触发窗口拖拽，点按钮不会",
+                  drag_calls == ["drag"] and "hide" in close_on_button and "drag" not in close_on_button,
+                  "drag=%r button=%r" % (drag_calls, close_on_button))
+
+            check("点「管理」会打开管理窗口", manage_calls == ["manage"], "calls=%r" % (manage_calls,))
+
+            check("窗口重新获得焦点后光标回到搜索框", refocus == "q", "focus=%s" % refocus)
+
+            shot(pb, "spotlight-bridge")
+            ctx_b.close()
 
             # ------------------------------------------------ 服务端路由
             route_proc, tmp, hbase = start_handler_server()
