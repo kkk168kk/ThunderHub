@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-11T13:21:50",
+  "generated_at": "2026-12-11T21:43:27",
   "command": "python tests/e2e_acceptance.py",
-  "started_at": "2026-12-11 13:19:31",
-  "duration_s": 138.7,
-  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-mybqvik2",
-  "base_url": "http://127.0.0.1:7525/",
+  "started_at": "2026-12-11 21:41:09",
+  "duration_s": 138.0,
+  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-m5mobrz5",
+  "base_url": "http://127.0.0.1:1639/",
   "browser": "Chromium headless (Playwright), viewport 1280x800",
   "python": "3.12.5",
   "summary": {
@@ -15,13 +15,13 @@
   },
   "verdict": "PASS",
   "repo_before": {
-    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
+    "server.py": "3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06",
+    "README_EN.md": "B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
-    "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
+    "app/index.html": "F392A8F35FC8FDCFB7FA4CB980C47019A8C3F9953CE68763EE3B7A96357109D8",
     "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
@@ -30,13 +30,13 @@
     "docs/qa/acceptance-criteria.md": "FFED6D6BB72D5334A889836101B486ACA0C431CCEF0D44876F63CDC9C184F3A1"
   },
   "repo_after": {
-    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
+    "server.py": "3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06",
+    "README_EN.md": "B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
-    "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
+    "app/index.html": "F392A8F35FC8FDCFB7FA4CB980C47019A8C3F9953CE68763EE3B7A96357109D8",
     "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
@@ -48,13 +48,13 @@
   "repo_pollution": {
     "before": {
       "data_file": true,
-      "data_hash": "009415492CBA831CB9E858080207D9AF29D6A2CF9C61C254018902E22B847916",
+      "data_hash": "C7FA765968CE525CEA4E39112269F3964AB9C8BB0E02070851C879FF4203376E",
       "icons_files": 3,
       "icons_hash": "CD4DF35AC92713D05523567E4593AC85A4EBA8787F1D8BFC13CDB7722C9E9504"
     },
     "after": {
       "data_file": true,
-      "data_hash": "009415492CBA831CB9E858080207D9AF29D6A2CF9C61C254018902E22B847916",
+      "data_hash": "C7FA765968CE525CEA4E39112269F3964AB9C8BB0E02070851C879FF4203376E",
       "icons_files": 3,
       "icons_hash": "CD4DF35AC92713D05523567E4593AC85A4EBA8787F1D8BFC13CDB7722C9E9504"
     }
@@ -64,7 +64,7 @@
     {
       "ac": "AC-001",
       "status": "pass",
-      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.5ms（≤200ms），open=True focus=True",
+      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x44；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True",
       "shot": "docs/qa/evidence/ac001-rename-expanded.png"
     },
     {
@@ -100,13 +100,13 @@
     {
       "ac": "AC-007",
       "status": "pass",
-      "evidence": "点击收起（栏宽 69px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条",
+      "evidence": "点击收起（栏宽 73px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条",
       "shot": "docs/qa/evidence/ac007-collapsed-rename-saved.png"
     },
     {
       "ac": "AC-008",
       "status": "pass",
-      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.6ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput'",
+      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.1ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput'",
       "shot": "docs/qa/evidence/ac008-new-category.png"
     },
     {
@@ -232,7 +232,7 @@
     {
       "ac": "AC-029",
       "status": "pass",
-      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [340, 37]}",
+      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [341, 37]}",
       "shot": "docs/qa/evidence/ac029-add-modal.png"
     },
     {
@@ -376,7 +376,7 @@
     {
       "ac": "AC-053",
       "status": "manual",
-      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['2a2e7f21f3991fe0cdc4fb3ec0c91492.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
+      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', '8db82b68fbfe237f0e393082ec04e4f6.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
       "shot": ""
     },
     {
@@ -790,7 +790,7 @@
     {
       "ac": "AC-122",
       "status": "pass",
-      "evidence": "设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=True（与开始菜单 ThunderHub.lnk 存在性 True 一致）",
+      "evidence": "设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=False（与开始菜单 ThunderHub.lnk 存在性 False 一致）",
       "shot": ""
     },
     {
@@ -826,7 +826,7 @@
     {
       "ac": "AC-128",
       "status": "pass",
-      "evidence": "设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': True, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist）",
+      "evidence": "设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': False, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist）",
       "shot": ""
     },
     {

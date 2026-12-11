@@ -3,20 +3,20 @@
 | 项目 | 内容 |
 | --- | --- |
 | 被测版本 | 当前工作区（t2 修复后，未初始化 git） |
-| 测试时间 | 2026-12-11 13:19:31（耗时 138.7s） |
+| 测试时间 | 2026-12-11 21:41:09（耗时 138.0s） |
 | 测试命令 | `python tests/e2e_acceptance.py` |
-| 测试方式 | 项目源码复制到临时目录 `thunderhub-e2e-mybqvik2`，在副本内 import `server.Handler` 用 `ThreadingHTTPServer` 绑定随机端口（不调用 `main()`，不开窗/托盘），Playwright + Chromium headless 驱动页面；数据层用 HTTP API 与文件断言 |
+| 测试方式 | 项目源码复制到临时目录 `thunderhub-e2e-m5mobrz5`，在副本内 import `server.Handler` 用 `ThreadingHTTPServer` 绑定随机端口（不调用 `main()`，不开窗/托盘），Playwright + Chromium headless 驱动页面；数据层用 HTTP API 与文件断言 |
 | 浏览器 | Chromium headless，viewport 1280×800 |
-| 源码基线 SHA256 | server.py `CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3`；app/app.js `92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6`；app/index.html `2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF`；app/style.css `9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1` |
+| 源码基线 SHA256 | server.py `3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F`；app/app.js `92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6`；app/index.html `F392A8F35FC8FDCFB7FA4CB980C47019A8C3F9953CE68763EE3B7A96357109D8`；app/style.css `9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1` |
 | 判定 | **PASS**（自动化通过 116 / 失败 0 / 无法自动验证 56，共 172 条） |
 
 ## 1. 用户报告 bug 验证（P0 专项，按原始复现步骤）
 
 | 复现路径 | 结果 | 关键证据 | 截图 |
 | --- | --- | --- | --- |
-| AC-001（展开态：右键分类「工作」→「重命名分类」） | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.5ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
-| AC-007（收起为图标栏（62px）后右键分类图标→「重命名分类」→保存） | ✅ 通过 | 点击收起（栏宽 69px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
-| AC-008（底部「+ 新建分类」→命名界面） | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（3.6ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
+| AC-001（展开态：右键分类「工作」→「重命名分类」） | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x44；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
+| AC-007（收起为图标栏（62px）后右键分类图标→「重命名分类」→保存） | ✅ 通过 | 点击收起（栏宽 73px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
+| AC-008（底部「+ 新建分类」→命名界面） | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（3.1ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
 | AC-009（新建分类输入「我的 分类」→Enter 保存并持久化） | ✅ 通过 | 新建「我的 分类」出现在列表末尾并成为当前选中；toast「已新建分类 · 我的 分类」；launcher-data.json 已写入；刷新后仍存在，空格/中文完整保留 | [ac009-new-category-saved.png](docs/qa/evidence/ac009-new-category-saved.png) |
 | AC-002（重命名输入「我的 工作 区」（含空格）不提前提交） | ✅ 通过 | 逐字符键入「我的 工作 区」（含 2 个空格）后输入框值='我的 工作 区'，弹窗保持打开、焦点始终在输入框、无 toast、无重绘丢焦 | [ac002-typing-spaces.png](docs/qa/evidence/ac002-typing-spaces.png) |
 | AC-017（分类菜单 Esc 后右键卡片，菜单无残留（5 项）） | ✅ 通过 | 分类菜单 Esc 后右键卡片：菜单恰为 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；「移到分类…」子菜单 ['→ 常用', '→ 工作', '→ AI 工具', '‹ 返回']；「‹ 返回」后恢复 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；再次打开分类菜单仅 3 项 ['重命名分类', '换个颜色', '删除分类']，无任何残留 | [ac017-menu-clean.png](docs/qa/evidence/ac017-menu-clean.png) |
@@ -36,14 +36,14 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 
 | AC | 结果 | 证据 / 关键输出 | 截图 |
 | --- | --- | --- | --- |
-| AC-001 | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.5ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
+| AC-001 | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x44；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
 | AC-002 | ✅ 通过 | 逐字符键入「我的 工作 区」（含 2 个空格）后输入框值='我的 工作 区'，弹窗保持打开、焦点始终在输入框、无 toast、无重绘丢焦 | [ac002-typing-spaces.png](docs/qa/evidence/ac002-typing-spaces.png) |
 | AC-003 | ✅ 通过 | Enter 保存后分类名「我的 工作 区」，toast「分类已改名 · 我的 工作 区」，launcher-data.json 已落盘；终止并重启 server 进程后页面显示名仍为「我的 工作 区」，卡片归属/计数未变 | [ac003-save-persist.png](docs/qa/evidence/ac003-save-persist.png) |
 | AC-004 | ✅ 通过 | 点击遮罩（输入框外部）保存为「工作A」并 toast；Esc 放弃「工作B」，名称保持「工作A」且无 toast；之后点击分类筛选正常 | [ac004-outside-esc.png](docs/qa/evidence/ac004-outside-esc.png) |
 | AC-005 | ✅ 通过 | 空名 Enter/纯空格 Enter/纯空格点外部三种情况：分类名保持「工作」，无成功 toast，弹窗关闭并给出红色「分类名不能为空。」，无空名/空格名分类写入 | — |
 | AC-006 | ✅ 通过 | 连续 3 次「右键→重命名分类→输入→Enter」均立即出现弹窗并保存，最终名称「工作3」且落盘 | — |
-| AC-007 | ✅ 通过 | 点击收起（栏宽 69px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
-| AC-008 | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（3.6ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
+| AC-007 | ✅ 通过 | 点击收起（栏宽 73px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
+| AC-008 | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（3.1ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
 | AC-009 | ✅ 通过 | 新建「我的 分类」出现在列表末尾并成为当前选中；toast「已新建分类 · 我的 分类」；launcher-data.json 已写入；刷新后仍存在，空格/中文完整保留 | [ac009-new-category-saved.png](docs/qa/evidence/ac009-new-category-saved.png) |
 | AC-010 | ✅ 通过 | Esc / 空 Enter / 3 空格 Enter 均未创建分类（cats 数量保持 3），无「已新建分类」toast，空名给出红色提示；随后再次点击「新建分类」仍能出现输入框 | [ac010-new-cancel-empty.png](docs/qa/evidence/ac010-new-cancel-empty.png) |
 | AC-011 | ✅ 通过 | 连续新建「甲」「乙」均立即出现弹窗并成功；侧边栏顺序 ['全部', '常用', '工作', 'AI 工具', '甲', '乙']，数据文件顺序 ['常用', '工作', 'AI 工具', '甲', '乙'] | — |
@@ -64,7 +64,7 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 | AC-026 | ⚪ 无法自动验证 | 无法自动验证：未安装 Python/依赖安装失败时双击 bat 的错误提示需要真实环境。 | — |
 | AC-027 | ⚪ 无法自动验证 | 无法自动验证：窗口标题与任务栏品牌图标需真实无边框窗口。 | — |
 | AC-028 | ⚪ 无法自动验证 | 无法自动验证：退出再启动复用数据/图标缓存需真实进程；图标缓存文件命名已由 AC-053 自动验证。 | — |
-| AC-029 | ✅ 通过 | 空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [340, 37]} | [ac029-add-modal.png](docs/qa/evidence/ac029-add-modal.png) |
+| AC-029 | ✅ 通过 | 空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [341, 37]} | [ac029-add-modal.png](docs/qa/evidence/ac029-add-modal.png) |
 | AC-030 | ⚪ 无法自动验证 | 无法自动验证/待确认（Q-01）：列表非空时界面没有常驻「添加」按钮，这是 AC 附录 A-7 记录的现状，产品尚未拍板；A 键入口已由 AC-031 验证可用。 | — |
 | AC-031 | ✅ 通过 | 焦点不在输入框时直接按 A：字符 a 进入搜索框并聚焦过滤，不打开添加收藏弹层 {'open': False, 'focus': 'search', 'search': 'a', 'tiles': 2} | [ac031-type-to-search.png](docs/qa/evidence/ac031-type-to-search.png) |
 | AC-032 | ⚪ 无法自动验证 | 无法自动验证：「浏览…」调用 tkinter 系统文件选择器，无头环境无法操作系统原生对话框。 | — |
@@ -88,7 +88,7 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 | AC-050 | ⚪ 无法自动验证 | 无法自动验证：拖拽遮罩随真实拖入/拖出的显隐需要系统级拖放。 | — |
 | AC-051 | ✅ 通过 | notepad.exe 卡片加载真实系统图标：/api/icon 返回 200 image/png（2653 字节），页面 img 自然尺寸 {'src': '/api/icon?path=C%3A%5CWindows%5CSystem32%5Cnotepad.exe', 'w': 32, 'h': 32}，缓存文件 1 个 | [ac051-real-icon.png](docs/qa/evidence/ac051-real-icon.png) |
 | AC-052 | ⚪ 无法自动验证 | 无法自动验证：真实 .lnk 快捷方式的目标程序图标需要真实快捷方式文件与系统图标提取。 | — |
-| AC-053 | ⚪ 无法自动验证 | 无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['2a2e7f21f3991fe0cdc4fb3ec0c91492.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True） | — |
+| AC-053 | ⚪ 无法自动验证 | 无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', '8db82b68fbfe237f0e393082ec04e4f6.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True） | — |
 | AC-054 | ✅ 通过 | 文件夹/链接/脚本/普通文件/无图标 exe 回退字形：{'g1': ('文', False, None), 'g2': ('❏', False, None), 'g3': ('◈', False, None), 'g4': ('›_', False, None), 'g5': ('N', False, None)}，无破图占位 | [ac054-glyphs.png](docs/qa/evidence/ac054-glyphs.png) |
 | AC-055 | ✅ 通过 | 不存在的 exe：/api/icon 返回 HTTP 404（预期 404，F2 已修复），body b'{"ok": false}'；卡片 img 加载失败后自动移除并显示字形「N」，无浏览器破图 | — |
 | AC-056 | ⚪ 无法自动验证 | 无法自动验证：图标缓存重启复用/清空后首次加载的观感需要真实窗口观察；缓存文件与刷新后加载已由 AC-053 自动验证。 | — |
@@ -157,13 +157,13 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 | AC-119 | ✅ 通过 | 录制中按 Esc：退出录制态，chip 恢复「Alt + D」，设置未被修改 | — |
 | AC-120 | ⚪ 无法自动验证 | 无法自动验证「被占用组合静默失效」「重启后热键真正生效」（需真实系统热键注册）；已自动验证：Ctrl+Alt+F5 / Alt+Space / Ctrl+Up 均可录制并规范化为 ['ctrl+alt+f5', 'alt+space', 'ctrl+up']，非法组合不保存（见 AC-118） | — |
 | AC-121 | ✅ 通过 | 齿轮打开设置面板：标题「设置」，四项开关 + 数据 + 重看指引 + 完成齐全；「完成」与点击遮罩均可关闭 | — |
-| AC-122 | ✅ 通过 | 设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=True（与开始菜单 ThunderHub.lnk 存在性 True 一致） | — |
+| AC-122 | ✅ 通过 | 设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=False（与开始菜单 ThunderHub.lnk 存在性 False 一致） | — |
 | AC-123 | ⚪ 无法自动验证 | 无法自动验证：开启开机自启会向真实「开始菜单\启动」写入 ThunderHub.lnk，属于用户系统级改动，测试中不执行。 | — |
 | AC-124 | ⚪ 无法自动验证 | 无法自动验证：关闭开机自启会删除真实启动项，测试中不执行。 | — |
 | AC-125 | ⚪ 无法自动验证 | 无法自动验证：「启动时只驻留托盘」需真实启动且不弹主窗口。 | — |
 | AC-126 | ⚪ 无法自动验证 | 无法自动验证「关闭窗口行为立即按新值执行」（需真实无边框窗口/tray）；已自动验证：开关切换写入 settings.close_action=quit/hide，UI 状态同步 | — |
 | AC-127 | ⚪ 无法自动验证 | 无法自动验证：导出/导入按钮触发的系统文件对话框本体无法自动操作；数据层已用测试桩验证，见 AC-130～AC-137。 | — |
-| AC-128 | ✅ 通过 | 设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': True, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist） | — |
+| AC-128 | ✅ 通过 | 设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': False, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist） | — |
 | AC-129 | ✅ 通过 | 热键 chip 显示「Alt + D」；未改动时「改动将在下次启动后生效」隐藏；改动开关后显示，改回后隐藏 | — |
 | AC-130 | ✅ 通过 | 数据层自动化（系统「另存为」对话框用测试桩返回保存路径，原生对话框列入 manual-checklist）：导出文件为 UTF-8 JSON，含 app=ThunderHub、version=1、items、cats，toast「已导出到 · 路径」 | — |
 | AC-131 | ✅ 通过 | 数据层自动化（保存对话框测试桩返回取消，原生对话框列入 manual-checklist）：取消保存不生成文件、不改变现有数据、无成功提示 | — |
@@ -229,7 +229,7 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 - **AC-049**：无法自动验证：浏览器回退模式「取不到文件路径」的 900ms 提示需要真实拖放事件。
 - **AC-050**：无法自动验证：拖拽遮罩随真实拖入/拖出的显隐需要系统级拖放。
 - **AC-052**：无法自动验证：真实 .lnk 快捷方式的目标程序图标需要真实快捷方式文件与系统图标提取。
-- **AC-053**：无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['2a2e7f21f3991fe0cdc4fb3ec0c91492.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）
+- **AC-053**：无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', '8db82b68fbfe237f0e393082ec04e4f6.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）
 - **AC-056**：无法自动验证：图标缓存重启复用/清空后首次加载的观感需要真实窗口观察；缓存文件与刷新后加载已由 AC-053 自动验证。
 - **AC-074**：无法自动验证：单击卡片会真实启动用户程序（系统级副作用），无头测试不执行；启动失败路径已由 AC-078 验证。
 - **AC-075**：无法自动验证：需要真实执行探测 bat 并检查 %TEMP% 标记文件（会产生真实进程/控制台）。
@@ -272,13 +272,13 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 
 | 文件 | 测试前 SHA256 | 测试后 SHA256 | 是否一致 |
 | --- | --- | --- | --- |
-| `server.py` | `CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3` | `CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3` | 是 |
+| `server.py` | `3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F` | `3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F` | 是 |
 | `requirements.txt` | `56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28` | `56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28` | 是 |
-| `README.md` | `E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA` | `E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA` | 是 |
-| `README_EN.md` | `6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15` | `6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15` | 是 |
+| `README.md` | `6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06` | `6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06` | 是 |
+| `README_EN.md` | `B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54` | `B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54` | 是 |
 | `LICENSE` | `D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19` | `D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19` | 是 |
 | `app/app.js` | `92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6` | `92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6` | 是 |
-| `app/index.html` | `2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF` | `2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF` | 是 |
+| `app/index.html` | `F392A8F35FC8FDCFB7FA4CB980C47019A8C3F9953CE68763EE3B7A96357109D8` | `F392A8F35FC8FDCFB7FA4CB980C47019A8C3F9953CE68763EE3B7A96357109D8` | 是 |
 | `app/style.css` | `9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1` | `9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1` | 是 |
 | `app/brand-logo.png` | `4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A` | `4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A` | 是 |
 | `app/brand-mark.png` | `B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2` | `B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2` | 是 |
@@ -289,7 +289,7 @@ P0 专项组 AC-001～AC-020：**全部通过**（20/20 通过）。
 - 测试前仓库 `launcher-data.json`：存在；`.icons` 文件数：3
 - 测试后仓库 `launcher-data.json`：存在；`.icons` 文件数：3
 - 测试期间仓库数据改动：无
-- 所有读写均发生在临时副本：`C:\Users\JUNYUZ~1\AppData\Local\Temp\thunderhub-e2e-mybqvik2`（测试结束已删除）。
+- 所有读写均发生在临时副本：`C:\Users\JUNYUZ~1\AppData\Local\Temp\thunderhub-e2e-m5mobrz5`（测试结束已删除）。
 
 ## 6. 说明与限制
 

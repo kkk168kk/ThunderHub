@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-11T13:16:15",
-  "started_at": "2026-12-11 13:16:10",
-  "duration_s": 5.0,
+  "generated_at": "2026-12-11T21:36:59",
+  "started_at": "2026-12-11 21:36:54",
+  "duration_s": 5.3,
   "command": "python tests/api_acceptance.py",
   "checks": [
     {
       "name": "export.export_ok",
       "status": "pass",
-      "detail": "status=200 body={'ok': True, 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-5xw7z_af\\\\export.json'} exists=True"
+      "detail": "status=200 body={'ok': True, 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-hzjxd946\\\\export.json'} exists=True"
     },
     {
       "name": "export.payload_app",
@@ -22,7 +22,7 @@
     {
       "name": "export.payload_items",
       "status": "pass",
-      "detail": "items=[{'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-5xw7z_af\\\\probe.bat', 'kind': 'script', 'cat': 'c1', 'added': 1700000000}, {'id': 'i2', 'name': 'Windows 文件夹', 'path': 'C:\\\\Windows', 'kind': 'folder', 'cat': 'c1', 'added': 1700000001}, {'id': 'i3', 'name': '示例网址', 'path': 'https://example.com', 'kind': 'link', 'cat': 'c2', 'added': 1700000002}]"
+      "detail": "items=[{'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-hzjxd946\\\\probe.bat', 'kind': 'script', 'cat': 'c1', 'added': 1700000000}, {'id': 'i2', 'name': 'Windows 文件夹', 'path': 'C:\\\\Windows', 'kind': 'folder', 'cat': 'c1', 'added': 1700000001}, {'id': 'i3', 'name': '示例网址', 'path': 'https://example.com', 'kind': 'link', 'cat': 'c2', 'added': 1700000002}]"
     },
     {
       "name": "export.payload_cats",
@@ -67,7 +67,7 @@
     {
       "name": "set_cat.move",
       "status": "pass",
-      "detail": "item={'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-5xw7z_af\\\\probe.bat', 'kind': 'script', 'cat': 'c2', 'added': 1700000000}"
+      "detail": "item={'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-hzjxd946\\\\probe.bat', 'kind': 'script', 'cat': 'c2', 'added': 1700000000}"
     },
     {
       "name": "set_cat.unknown_fallback_default",
@@ -152,7 +152,7 @@
     {
       "name": "settings.autostart_field",
       "status": "pass",
-      "detail": "autostart=True"
+      "detail": "autostart=False"
     },
     {
       "name": "settings.invalid_combo_rejected",
@@ -306,10 +306,10 @@
     "fail": 0
   },
   "repo_before": {
-    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
+    "server.py": "3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06",
+    "README_EN.md": "B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
     "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
@@ -317,10 +317,10 @@
     "docs/qa/acceptance-criteria.md": "FFED6D6BB72D5334A889836101B486ACA0C431CCEF0D44876F63CDC9C184F3A1"
   },
   "repo_after": {
-    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
+    "server.py": "3AED9FB7A17AC2FB74E8BF924A566406074B52A000B594D7D13B2E70DE83663F",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "6EE8BF726EB3EAED8569C74A469614142DCD1BDAD4B740A01437DCEE325F6A06",
+    "README_EN.md": "B8E653D721E7B150954B41F290C2A924C6E2C6F5B95D23C7B992111B19E84E54",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
     "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
