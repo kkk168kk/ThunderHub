@@ -130,7 +130,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API and pure functions (59 assertions)
 python tests\test_window_state.py   # window position memory (11 assertions)
 python tests\ui_regression.py       # UI regression (35 assertions)
-python tests\spotlight_ui.py        # Spotlight UI (30 assertions)
+python tests\spotlight_ui.py        # Spotlight UI (31 assertions)
 python tests\e2e_acceptance.py      # end-to-end acceptance (172 criteria)
 ```
 

@@ -5,6 +5,7 @@
 
 | ID | 时间 | 类型 | 改动摘要 | 测试 | 回退命令 |
 | --- | --- | --- | --- | --- | --- |
+| `TH-20261211-221052-2404` | 2026-12-11 22:10 | test(ui) | 补充断言：主窗口地址 `/spotlight?inapp=1` 正常返回且含品牌 logo / 图标位；文档计数 30 → 31 | `spotlight_ui.py` 31/31 | `git revert $(git log --grep="Change-Id: TH-20261211-221052-2404" --format=%h -1)` |
 | `TH-20261211-221017-a17b` | 2026-12-11 22:10 | feat(ui) | 聚焦界面接入主窗口：`server.py` 主窗口加载 `/spotlight?inapp=1`（老网格 UI 仍在 `/`），呼出时调 `__spotlight.open()`；行内图标加 34px 方形底块、`Tab`/`Shift+Tab` 切分类、搜索框放大镜换品牌 logo（`brand-mark.png`）；`?inapp=1`：开局即面板、不抢 `Alt+D`、`Esc` 收窗；测试 26 → 30 条 | `spotlight_ui.py` 30/30；`ui_regression.py` 35/35；`api_acceptance.py` 59/59；`test_naming.py` PASS；`test_window_state.py` 11/11；`e2e_acceptance.py` 116 通过 / 0 失败 / 56 manual / 172（PASS） | `git revert $(git log --grep="Change-Id: TH-20261211-221017-a17b" --format=%h -1)` |
 | `TH-20261211-215653-4c15` | 2026-12-11 21:56 | chore(repo) | `.gitignore` 忽略 `.impeccable/`（impeccable 设计评审快照，仅本地） | `test_naming.py` PASS（8 name + 3 kind + 3 new_item）；`test_window_state.py` 11/11 通过 | `git revert $(git log --grep="Change-Id: TH-20261211-215653-4c15" --format=%h -1)` |
 | `TH-20261211-215611-0780` | 2026-12-11 21:56 | feat(ui) | 重做 `spotlight/` 视觉：去彩色渐变图标块/计数气泡/类型 chip/字段标签与嵌套玻璃，改单层结构 + 下划线分类 Tab（2px 间隙、10px 内边距、下划线等宽）+ Lucide 线性图标 + 中性灰阶壁纸；新增 `PRODUCT.md`/`DESIGN.md`；测试 22 → 26 条 | `spotlight_ui.py` 26/26；`ui_regression.py` 35/35；`api_acceptance.py` 59/59；`test_naming.py` PASS；`test_window_state.py` 11/11 | `git revert $(git log --grep="Change-Id: TH-20261211-215611-0780" --format=%h -1)` |

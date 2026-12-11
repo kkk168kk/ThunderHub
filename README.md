@@ -129,7 +129,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
 python tests\test_window_state.py   # 窗口位置记忆（11 条）
 python tests\ui_regression.py       # UI 回归（35 条）
-python tests\spotlight_ui.py        # 聚焦界面（30 条）
+python tests\spotlight_ui.py        # 聚焦界面（31 条）
 python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 ```
 

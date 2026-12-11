@@ -70,7 +70,7 @@ spotlight/
 python tests\spotlight_ui.py
 ```
 
-30 条断言：呼出/收起、层级克制（无胶囊徽章）、Lucide 图标 + 34px 图标方框、品牌 logo、单一强调色、Tab 下划线对齐与间距、`Tab`/`Shift+Tab` 切换、过滤与高亮、键盘全流程、空态、暗色、减少动效、`?inapp=1` 应用内模式、`/spotlight` 路由（含 404 与穿越拦截）、真实数据、`file://` 直开、无 JS 异常。
+31 条断言：呼出/收起、层级克制（无胶囊徽章）、Lucide 图标 + 34px 图标方框、品牌 logo、单一强调色、Tab 下划线对齐与间距、`Tab`/`Shift+Tab` 切换、过滤与高亮、键盘全流程、空态、暗色、减少动效、`?inapp=1` 应用内模式、`/spotlight` 路由（含 404 与穿越拦截）、真实数据、`file://` 直开、无 JS 异常。
 截图输出到 `docs/qa/evidence/spotlight/`。
 
 ## 下一步

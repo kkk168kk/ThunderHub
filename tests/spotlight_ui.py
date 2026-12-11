@@ -476,6 +476,12 @@ def run():
                       "status=%d ctype=%s" % (st, ctype))
                 st2, _, _ = http_get(hbase + "/spotlight/")
                 check("/spotlight/ 与 /spotlight 等价", st2 == 200, "status=%d" % st2)
+
+                st2b, _, body2b = http_get(hbase + "/spotlight?inapp=1")
+                check("主窗口地址 /spotlight?inapp=1 正常返回（含品牌 logo 与图标位）",
+                      st2b == 200 and "field-mark".encode("utf-8") in body2b
+                      and b"brand-mark.png" in body2b,
+                      "status=%d" % st2b)
                 st3, ctype3, css = http_get(hbase + "/spotlight/spotlight.css")
                 check("静态资源 MIME 正确（css + charset）",
                       st3 == 200 and "text/css" in ctype3 and b"--accent" in css,
