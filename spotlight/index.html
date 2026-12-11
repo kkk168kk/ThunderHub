@@ -7,10 +7,7 @@
 <link rel="stylesheet" href="spotlight.css">
 </head>
 <body>
-  <!-- 壁纸：中性灰阶，只负责托住玻璃，不抢内容 -->
-  <div class="wall" aria-hidden="true"></div>
-
-  <!-- 空闲态：一句话 + 一个键 -->
+  <!-- 空闲态：一句话 + 一个键（面板收起时显示） -->
   <main class="idle">
     <span class="mark" aria-hidden="true">
       <img src="brand-mark.png" alt="">
@@ -19,9 +16,7 @@
     <p class="idle-hint"><kbd>Alt</kbd><kbd>D</kbd> 呼出聚焦</p>
   </main>
 
-  <div class="scrim" id="scrim" aria-hidden="true"></div>
-
-  <!-- 聚焦面板：搜索 / 分类 Tab / 分类内容，单层结构 -->
+  <!-- 面板本体：铺满窗口，背后没有任何底图/遮罩 -->
   <section class="palette" id="palette" role="dialog" aria-modal="true" aria-label="聚焦搜索">
     <div class="field">
       <img class="field-mark" src="brand-mark.png" alt="" aria-hidden="true" draggable="false">

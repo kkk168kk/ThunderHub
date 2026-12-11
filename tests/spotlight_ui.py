@@ -162,11 +162,21 @@ def state_of(page):
             open: body.classList.contains('is-open'),
             ready: body.dataset.ready || '',
             source: body.dataset.source || '',
-            scrimVisibility: getComputedStyle(scrim).visibility,
+            frames: document.querySelectorAll('.wall,.scrim').length,
             paletteVisibility: cs.visibility,
             backdrop: cs.backdropFilter || cs.webkitBackdropFilter || 'none',
             bg: cs.backgroundColor,
             radius: parseFloat(cs.borderTopLeftRadius),
+            bodyBg: getComputedStyle(body).backgroundColor,
+            vw: window.innerWidth,
+            vh: window.innerHeight,
+            shadow: cs.boxShadow,
+            borderW: cs.borderTopWidth,
+            box: (() => {
+                const r = palette.getBoundingClientRect();
+                return {x: Math.round(r.left), y: Math.round(r.top),
+                        w: Math.round(r.width), h: Math.round(r.height)};
+            })(),
             focus: document.activeElement ? document.activeElement.id : '',
             query: document.querySelector('#q').value,
             tabs: tabs.map(t => ({cat: t.dataset.cat, text: t.textContent.trim(),
@@ -202,21 +212,6 @@ def state_of(page):
                         radius: parseFloat(c.borderTopLeftRadius), bg: c.backgroundColor};
             }),
             app: body.dataset.app || '',
-            wallDisplay: (() => {
-                const w = document.querySelector('.wall');
-                return w ? getComputedStyle(w).display : 'missing';
-            })(),
-            scrimDisplay: getComputedStyle(document.querySelector('#scrim')).display,
-            bodyBg: getComputedStyle(body).backgroundColor,
-            vw: window.innerWidth,
-            vh: window.innerHeight,
-            shadow: cs.boxShadow,
-            borderW: cs.borderTopWidth,
-            box: (() => {
-                const r = palette.getBoundingClientRect();
-                return {x: Math.round(r.left), y: Math.round(r.top),
-                        w: Math.round(r.width), h: Math.round(r.height)};
-            })(),
             emojiGlyphs: [...document.querySelectorAll('#list .row-ico')]
                             .filter(s => s.textContent.trim().length > 0).length,
             empty: !!document.querySelector('#list .list-empty'),
@@ -241,11 +236,11 @@ def run():
             page.wait_for_selector("body[data-ready='1']", timeout=8000)
 
             s = state_of(page)
-            check("空闲态只显示呼出提示，浮层不可见",
-                  (not s["open"]) and s["scrimVisibility"] == "hidden"
-                  and s["paletteVisibility"] == "hidden" and s["source"] == "mock",
-                  "scrim=%s palette=%s source=%s"
-                  % (s["scrimVisibility"], s["paletteVisibility"], s["source"]))
+            check("空闲态只显示呼出提示，面板不可见、页面无底图/遮罩",
+                  (not s["open"]) and s["paletteVisibility"] == "hidden"
+                  and s["frames"] == 0 and s["source"] == "mock",
+                  "palette=%s frames=%d source=%s"
+                  % (s["paletteVisibility"], s["frames"], s["source"]))
             idle_shot = shot(page, "spotlight-idle")
 
             key(page, "Alt+d")
@@ -300,10 +295,15 @@ def run():
                   and s["fieldMark"]["radius"] == 7 and s["magnifier"] == 0,
                   "mark=%r magnifier=%d" % (s["fieldMark"], s["magnifier"]))
 
-            check("毛玻璃：backdrop-filter 含 blur、半透明底、圆角 ≤ 20px",
-                  "blur(" in s["backdrop"] and s["bg"].startswith("rgba(")
-                  and 10 <= s["radius"] <= 20,
-                  "backdrop=%r bg=%s radius=%s" % (s["backdrop"], s["bg"], s["radius"]))
+            check("没有底框：面板铺满视口，无圆角/描边/阴影/模糊，实底不透明",
+                  s["frames"] == 0
+                  and s["box"] == {"x": 0, "y": 0, "w": s["vw"], "h": s["vh"]}
+                  and s["radius"] == 0 and s["shadow"] == "none" and s["borderW"] == "0px"
+                  and s["backdrop"] == "none"
+                  and s["bg"].startswith("rgb(") and s["bodyBg"].startswith("rgb("),
+                  "frames=%d box=%r vw/vh=%r/%r radius=%s shadow=%r border=%s backdrop=%r bg=%s"
+                  % (s["frames"], s["box"], s["vw"], s["vh"], s["radius"], s["shadow"],
+                     s["borderW"], s["backdrop"], s["bg"]))
 
             light_shot = shot(page, "spotlight-light")
 
@@ -409,12 +409,15 @@ def run():
                   and len(s["rows"]) == 10,
                   "query=%r" % s["query"])
 
-            # 点击遮罩关闭
+            # 没有遮罩：点面板空白处不会误关
             page.mouse.click(12, 12)
-            wait_overlay(page, False)
+            page.wait_for_timeout(160)
             s = state_of(page)
-            check("点击遮罩关闭", (not s["open"]) and s["paletteVisibility"] == "hidden",
+            check("面板铺满窗口后没有遮罩，点空白不会误关",
+                  s["open"] and s["paletteVisibility"] == "visible",
                   "open=%s" % s["open"])
+            key(page, "Escape")
+            wait_overlay(page, False)
             ctx.close()
 
             # ------------------------------------------------ 暗色模式
@@ -429,11 +432,11 @@ def run():
             page_dark.wait_for_timeout(300)
             d = state_of(page_dark)
             dark_shot = shot(page_dark, "spotlight-dark")
-            bg_alpha = float(d["bg"].replace("rgba(", "").replace(")", "").split(",")[3])
-            check("暗色模式：深色半透明面板 + 系统蓝强调色",
-                  "blur(" in d["backdrop"] and d["bg"].startswith("rgba(") and bg_alpha > 0.3
+            rgb = [int(x) for x in d["bg"].replace("rgb(", "").replace(")", "").split(",")[:3]]
+            check("暗色模式：实底深色面板 + 系统蓝强调色",
+                  max(rgb) < 80 and d["frames"] == 0 and d["radius"] == 0
                   and same_color(d["selIconColor"], d["accent"]),
-                  "bg=%s" % d["bg"])
+                  "bg=%r" % (d["bg"],))
             ctx_dark.close()
 
             # ------------------------------------------------ 减少动态效果
@@ -480,14 +483,12 @@ def run():
                   "app=%s open=%s altOpen=%s escOpen=%s errs=%r"
                   % (sa["app"], sa["open"], after_alt["open"], after_esc["open"], app_errs[:2]))
 
-            check("应用内模式不再有背后的底框：无壁纸/无遮罩、面板铺满窗口、无圆角描边阴影",
-                  sa["wallDisplay"] == "none" and sa["scrimDisplay"] == "none"
+            check("应用内模式同样只有面板：无壁纸/遮罩，铺满窗口",
+                  sa["frames"] == 0
                   and sa["box"] == {"x": 0, "y": 0, "w": sa["vw"], "h": sa["vh"]}
-                  and sa["radius"] == 0 and sa["shadow"] == "none"
-                  and sa["borderW"] == "0px" and sa["bodyBg"].startswith("rgb("),
-                  "wall=%s scrim=%s box=%r vw/vh=%r/%r radius=%s shadow=%r border=%s bg=%s"
-                  % (sa["wallDisplay"], sa["scrimDisplay"], sa["box"], sa["vw"], sa["vh"],
-                     sa["radius"], sa["shadow"], sa["borderW"], sa["bodyBg"]))
+                  and sa["radius"] == 0 and sa["shadow"] == "none",
+                  "frames=%d box=%r vw/vh=%r/%r radius=%s shadow=%r"
+                  % (sa["frames"], sa["box"], sa["vw"], sa["vh"], sa["radius"], sa["shadow"]))
             ctx_app.close()
 
             # ------------------------------------------------ 服务端路由

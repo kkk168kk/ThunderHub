@@ -55,7 +55,6 @@
 
   const el = {
     body: document.body,
-    scrim: $("#scrim"),
     palette: $("#palette"),
     input: $("#q"),
     clearBtn: $("#clearBtn"),
@@ -408,7 +407,6 @@
     }
   });
 
-  el.scrim.addEventListener("mousedown", close);
   el.palette.addEventListener("mousedown", (e) => e.stopPropagation());
 
   window.addEventListener("resize", () => {
