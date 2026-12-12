@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-![Thunder·HUB](docs/hero.jpg?v=20261212)
+![Thunder·HUB](docs/hero.jpg?v=20261212-2)
 
 > In the age of AI, everyone's desktop is littered with .bat files — Thunder·HUB collects them, sorts them, and launches them with one click.
 

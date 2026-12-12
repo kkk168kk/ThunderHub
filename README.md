@@ -2,7 +2,7 @@
 
 **中文** | [English](README_EN.md)
 
-![Thunder·HUB](docs/hero.jpg?v=20261212)
+![Thunder·HUB](docs/hero.jpg?v=20261212-2)
 
 > AI 时代，每个人桌面上都躺着一堆 bat——Thunder·HUB 把它们收进来、分好类、一键启动。
 
