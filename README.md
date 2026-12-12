@@ -33,7 +33,7 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 ![聚焦界面](docs/screenshots/spotlight.png)
 
 - **主窗口现在默认就是这套界面**：双击 `Thunder Hub.bat` 打开的就是聚焦面板（`Alt+D` 呼出/收起）；老网格界面仍保留在 `http://127.0.0.1:47120/`。
-- 呼出即打字搜索；分类 Tab 用 `Tab` / `Shift+Tab`（或 `←` `→`）切换；圆角窗口，长按空白处或条目行可拖动并记住位置；右上角 `×` 或 `Esc` 收起；底栏「管理」在当前浮层内完成分类、改名、添加与删除，不再打开新窗口。
+- 呼出即打字搜索；分类 Tab 用 `Tab` / `Shift+Tab`（或 `←` `→`）切换；圆角窗口，按住面板空白处或条目行即可拖动并记住位置；右上角 `×` 或 `Esc` 收起；底栏「管理」在当前浮层内完成分类、改名、添加与删除，不再打开新窗口。
 - 设计落点（毛玻璃、分段控件、亮暗色、减少动态效果）与下一步见 [`spotlight/README.md`](spotlight/README.md)。
 
 ---
@@ -129,7 +129,7 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
 python tests\test_window_state.py   # 窗口位置记忆（11 条）
 python tests\ui_regression.py       # UI 回归（35 条）
-python tests\spotlight_ui.py        # 聚焦界面（54 条）
+python tests\spotlight_ui.py        # 聚焦界面（56 条）
 python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 ```
 

@@ -1,7 +1,7 @@
 # 交接文档 ·「聚焦」界面改造（2026-12-11 ~ 12）
 
 > 交接对象：接手 Thunder·HUB 前端/桌面交互的下一位开发者。
-> 基线提交：`7a93fd9`（main）。所有改动都在 `CHANGELOG.md` 有登记，可用文末「按 ID 回退」逐条撤。
+> 基线提交：`7a43184`（main）。所有改动都在 `CHANGELOG.md` 有登记，可用文末「按 ID 回退」逐条撤。
 > 先读：`AGENTS.md`（工作规则）→ `PRODUCT.md`（产品定位）→ `DESIGN.md`（视觉约束）→ 本文。
 
 ---
@@ -9,7 +9,7 @@
 ## 1. 一句话现状
 
 桌面启动器 Thunder·HUB 的主窗口已从「纸感网格启动台」换成一套**聚焦面板**（`spotlight/`）：
-圆角小窗、呼出即打字搜索、`Tab` 切分类、长按拖动、位置记忆；**编辑类功能（新增/改名/分类/移动/删除）由底栏「管理」在当前浮层内完成**，不再跳转独立管理窗口。
+圆角小窗、呼出即打字搜索、`Tab` 切分类、按住拖动、位置记忆；**编辑类功能（新增/改名/分类/移动/删除）由底栏「管理」在当前浮层内完成**，不再跳转独立管理窗口。
 
 老网格界面没有被删除，仍在 `/`，172 条端到端验收（AC）全部针对它。**两套界面并存**是本次交接最重要的事实。
 
@@ -30,8 +30,10 @@
 | `e9cc653` | `TH-20261211-223313-ece7` | 应用内模式「窗口 = 面板」（去壁纸/遮罩），窗口尺寸 680–880 × 520–680 | 视觉/窗口 |
 | `b74a04a` | `TH-20261211-230434-d998` | 彻底删掉 `.wall` / `.scrim`：任何模式都只有面板本体 | 视觉 |
 | `7a93fd9` | `TH-20261211-232721-0812` | `×` 改关闭；窗口本体 14px 圆角（Win11 DWM / Win10 `SetWindowRgn`）；长按空白拖窗；呼出即聚焦；底栏「管理」打开独立管理窗口 | 交互收尾 |
+| `511d621` | `TH-20261212-121142-71f0` | 修复「浮层拖不动」：`/spotlight` 302 保留 `?inapp=1`；`JsApi.drag_window()` 改后台线程轮询光标 + `SetWindowPos`；条目行也允许长按拖、松手不误打开 | 拖拽修复 |
+| `7a43184` | `TH-20261212-125233-02fd` | 管理功能并入聚焦浮层：条目菜单（打开所在位置/重命名/移动/两段确认删除）、Tab ＋/右键分类管理、内联添加收藏；测试 42 → 54 | 交互 |
 
-测试从 172 条 AC（老界面）+ 新增 `spotlight_ui.py`（0 → 39 条）两条线并行。
+测试从 172 条 AC（老界面）+ 新增 `spotlight_ui.py`（0 → 56 条）两条线并行。
 
 ---
 
@@ -60,11 +62,11 @@ Thunder Hub.bat  →  pythonw server.py
 | 文件 | 作用 |
 | --- | --- |
 | `server.py`（~1400 行） | HTTP 服务、窗口/托盘/热键、`JsApi`（隐藏、最大化、拖动、打开管理窗口）、圆角、图标提取 |
-| `spotlight/index.html` / `.css` / `.js` | 新界面：搜索、分类 Tab、Lucide 图标、长按拖拽、`?inapp=1` 模式 |
+| `spotlight/index.html` / `.css` / `.js` | 新界面：搜索、分类 Tab、Lucide 图标、按住拖拽、`?inapp=1` 模式 |
 | `spotlight/mock-data.js` | `file://` 直开/无后端时的演示数据 |
 | `spotlight/brand-mark.png` | 品牌小图（`app.ico` 导出 52px，页面显示 26px） |
 | `app/*` | 老网格界面（管理窗口加载的就是它） |
-| `tests/spotlight_ui.py` | 新界面 54 条断言（Playwright，含浮层内管理全流程） |
+| `tests/spotlight_ui.py` | 新界面 56 条断言（Playwright，含浮层内管理全流程） |
 | `tests/e2e_acceptance.py` | 老界面 172 条 AC（会重写 `docs/qa/evidence/`） |
 | `docs/qa/` | 验收标准、测试报告、人工清单、截图证据 |
 | `AGENTS.md` / `CHANGELOG.md` | 工作规则 / 逐次改动登记（回退索引） |
@@ -102,17 +104,19 @@ Thunder Hub.bat  →  pythonw server.py
 - **限制**：Win10 的 region 裁切是硬边、无系统投影；想要“带阴影的圆角浮层”只能上透明窗口
   （pywebview `transparent=True` + WebView2 `DefaultBackgroundColor=Transparent`，有黑底风险，未尝试）。
 
-### 4.4 长按拖拽
+### 4.4 按住拖拽
 
 - 前端：`pointerdown` 在非交互区域（排除 `input,button,a,textarea,select,.tab,.close,.manage,.menu,.row-act`；
-  **条目行本身允许长按拖**，行尾操作钮除外）计时 220ms；期间位移 >4px 取消；到点调 `window.pywebview.api.drag_window()`。
+  **条目行本身允许拖**，行尾操作钮除外）后，**两条路径任一触发**即调 `window.pywebview.api.drag_window()`：
+  ① 按下后立即移动、位移 >4px；② 按住静止 220ms。
+  早期版本只有路径②，且 220ms 内移动会取消拖动——用户最常见的「按下就拖」被误判取消，表现为拖不动（2026-12-12 修复）。
   拖动触发后松手产生的 `click` 会被吞掉（`suppressClick`），避免拖完误打开条目。
 - 后端 `JsApi.drag_window()`：**后台线程轮询** `GetAsyncKeyState(VK_LBUTTON)` + `GetCursorPos`，
   跟随光标 `SetWindowPos`（NOSIZE|NOZORDER|NOACTIVATE），松开左键即结束（另有 600s 兜底）。
   ⚠️ 不要用回 `ReleaseCapture + PostMessageW(WM_NCLBUTTONDOWN, HTCAPTION)`：本机（Win10 19045 + WebView2）
   上进不了系统移动循环，表现为完全拖不动（2026-12-12 实测）。
 - 位置记忆：`win.events.moved += _schedule_save(x=..., y=...)`（0.8s 防抖）；首次无记录居中。
-- 真机验证：`python tests\realwin\drag_check.py`（真实窗口长按拖动 + 位置落盘断言，截图存
+- 真机验证：`python tests\realwin\drag_check.py`（真实窗口「按下立即拖动 + 静止长按拖动 + 位置落盘」三项断言，截图存
   `docs/qa/evidence/realwin/drag-check-*.png`；运行前需退出正在使用的实例）。
 
 ### 4.5 浮层内管理模式
@@ -137,7 +141,7 @@ Thunder Hub.bat  →  pythonw server.py
 - Tab 高 39（轨道 40 含 1px 下边框）、`gap=2px`、左右 padding `10px`、下划线宽度 = 当前 Tab 宽。
 - 行高 52、图标位 34×34/圆角 9、搜索框高 58、logo 26px/圆角 7。
 - 面板：`radius=0`、`shadow=none`、`border=0`、`backdrop=none`、尺寸 == 视口、无 `.wall/.scrim`。
-- `spotlight_ui.py` 用「假 `window.pywebview`」(`add_init_script`) 验证 × 关闭 / 长按拖拽 / 管理按钮；
+- `spotlight_ui.py` 用「假 `window.pywebview`」(`add_init_script`) 验证 × 关闭 / 按住拖拽（立即移动 / 静止长按）/ 管理按钮；
   真实窗口行为仍属人工项。
 
 ---
@@ -153,7 +157,7 @@ python tests\test_naming.py          # 14 个名称/类型推导用例
 python tests\test_window_state.py    # 11 条窗口位置/尺寸记忆（纯函数）
 python tests\api_acceptance.py       # 59 条 API/纯函数断言
 python tests\ui_regression.py        # 35 条老界面 UI 回归
-python tests\spotlight_ui.py         # 54 条新界面（含路由、inapp、浮层内管理、file://）
+python tests\spotlight_ui.py         # 56 条新界面（含路由、inapp、浮层内管理、file://）
 python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 docs/qa/evidence）
 ```
 
@@ -161,7 +165,7 @@ python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 doc
 
 1. `Alt+D` 呼出：窗口应有 **14px 圆角**、直接打字进搜索框、`Tab` 换分类、`↑↓` 选择、`Enter` 打开；
 2. 点右上角 `×` 应收回托盘；`Esc` 先清词再关闭；
-3. 长按面板空白 0.2s 拖动窗口 → 关掉再呼出，位置应保持（`launcher-data.json → settings.win`）；
+3. 按住面板空白或条目行立即拖动（或静止按住 0.2s 后再移动）窗口应跟随 → 关掉再呼出，位置应保持（`launcher-data.json → settings.win`）；
 4. 底栏「管理」→ 应留在当前浮层并显示「完成」；用行尾「⋯」验证改名／移动／两段确认删除，用 Tab「＋」与右键验证分类管理，用「添加收藏…」验证内联新增与系统文件选择器；按 `Esc` 退出管理模式；
 5. 托盘：关闭窗口进托盘、托盘「打开启动台」回来、托盘「退出」结束进程；热键开关与自定义组合键。
 
@@ -173,7 +177,7 @@ python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 doc
 ## 6. 待办 / 建议接手顺序
 
 **P0（先确认现状是否能让用户接受）**
-1. 真机验证：圆角是否可见（Win10 region 硬边）、长按拖拽是否顺手、浮层内管理是否符合预期、位置记忆是否生效。
+1. 真机验证：圆角是否可见（Win10 region 硬边）、按住拖拽是否顺手、浮层内管理是否符合预期、位置记忆是否生效。
 2. 若用户希望「面板浮在桌面上、能看到桌面/毛玻璃」：需要透明窗口方案（`transparent=True` + 页面背景透明 + 面板自身圆角/阴影）。
    **必须先做一版可回退的试验**，WebView2 透明在某些显卡/系统上会渲染成黑底。
 
@@ -223,7 +227,7 @@ git revert b74a04a
 ## 9. 交接检查清单（接手第一小时）
 
 - [ ] 读 `AGENTS.md`、`PRODUCT.md`、`DESIGN.md`、本文；
-- [ ] `git log --oneline -12` 对一遍上面的提交表，确认 HEAD = `7a93fd9` 或其后继；
+- [ ] `git log --oneline -12` 对一遍上面的提交表，确认 HEAD = `7a43184` 或其后继；
 - [ ] 跑 `test_naming` / `test_window_state` / `api_acceptance` / `ui_regression` / `spotlight_ui`（全绿再动代码）；
 - [ ] 双击 `Thunder Hub.bat`，按第 5 节人工验收走一遍；
 - [ ] 确认 `launcher-data.json` 里 `settings.win` 是否已有记录（决定下次呼出居中还是原位）；

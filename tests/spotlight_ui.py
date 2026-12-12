@@ -541,13 +541,20 @@ def run():
             typed = pb.evaluate("() => ({value: document.querySelector('#q').value,"
                                 " focus: document.activeElement.id})")
 
-            # ③ 长按面板空白处 → 调用 drag_window；点按钮不触发
+            # ③ 长按面板空白处 → 调用 drag_window；按下后立即移动也应触发；点按钮不触发
             pb.evaluate("() => { window.__calls = []; }")
             pb.mouse.move(8, 6)
             pb.mouse.down()
             pb.wait_for_timeout(320)
             pb.mouse.up()
             drag_calls = pb.evaluate("() => window.__calls.slice()")
+            pb.evaluate("() => { window.__calls = []; }")
+            pb.mouse.move(8, 6)
+            pb.mouse.down()
+            pb.mouse.move(22, 12, steps=2)  # 未到 220ms 先移动，也必须开始拖动
+            pb.wait_for_timeout(80)
+            pb.mouse.up()
+            immediate_drag_calls = pb.evaluate("() => window.__calls.slice()")
             pb.click("#closeBtn")  # 让面板先关上，避免按钮被拖动遮住
             pb.wait_for_timeout(150)
             pb.evaluate("() => { window.__calls = []; }")
@@ -587,6 +594,8 @@ def run():
             check("长按面板空白处会触发窗口拖拽，点按钮不会",
                   drag_calls == ["drag"] and "hide" in close_on_button and "drag" not in close_on_button,
                   "drag=%r button=%r" % (drag_calls, close_on_button))
+            check("按下后立即移动同样触发窗口拖拽",
+                  immediate_drag_calls == ["drag"], "calls=%r" % (immediate_drag_calls,))
 
             # ③b 长按条目行 → 同样触发拖拽，且松手不打开条目；快速点击 → 正常打开
             pb.evaluate("() => window.__spotlight.open()")
@@ -605,6 +614,20 @@ def run():
                 toast: document.querySelector('#toast').classList.contains('is-show'),
                 toastText: document.querySelector('#toast').textContent})""")
             pb.evaluate("() => { window.__calls = []; }")
+            pb.mouse.move(rowbox["x"] + rowbox["width"] / 2,
+                          rowbox["y"] + rowbox["height"] / 2)
+            pb.mouse.down()
+            pb.mouse.move(rowbox["x"] + rowbox["width"] / 2 + 14,
+                          rowbox["y"] + rowbox["height"] / 2 + 8,
+                          steps=2)
+            pb.wait_for_timeout(80)
+            pb.mouse.up()
+            pb.wait_for_timeout(80)
+            row_immediate = pb.evaluate("""() => ({
+                calls: window.__calls.slice(),
+                toast: document.querySelector('#toast').classList.contains('is-show'),
+                toastText: document.querySelector('#toast').textContent})""")
+            pb.evaluate("() => { window.__calls = []; }")
             pb.locator("#list .row").first.click()
             pb.wait_for_timeout(150)
             row_click = pb.evaluate("""() => ({
@@ -615,6 +638,10 @@ def run():
                   row_drag["calls"] == ["drag"]
                   and not (row_drag["toast"] and row_drag["toastText"].startswith("已打开 ·")),
                   "calls=%r toast=%s text=%r" % (row_drag["calls"], row_drag["toast"], row_drag["toastText"]))
+            check("按住条目行立即移动也能拖动，松手不误打开",
+                  row_immediate["calls"] == ["drag"]
+                  and not (row_immediate["toast"] and row_immediate["toastText"].startswith("已打开 ·")),
+                  "calls=%r toast=%s text=%r" % (row_immediate["calls"], row_immediate["toast"], row_immediate["toastText"]))
             check("快速点击条目仍然正常打开",
                   row_click["calls"] == [] and row_click["toast"]
                   and row_click["toastText"].startswith("已打开 ·"),

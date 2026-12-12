@@ -872,42 +872,48 @@
     if (state.open && document.activeElement !== el.input) el.input.focus();
   });
 
-  /* 长按面板任意非交互位置（含条目行）→ 后台跟随光标拖动窗口。
-     行内长按也允许拖：220ms 内移动 >4px 视为划动取消；拖动触发后松开时的 click 要吞掉，
-     否则会误打开条目。 */
+  /* 按住面板任意非交互位置（含条目行）→ 后台跟随光标拖动窗口。
+     两条路径都会触发：按下后立即移动超过 4px，或按住静止 220ms；
+     触发后松手产生的 click 会被吞掉，避免拖完误打开条目。 */
   const NO_DRAG = "input,button,a,textarea,select,.tab,.close,.manage,.menu,.row-act";
   let suppressClick = false;
   el.palette.addEventListener("pointerdown", (e) => {
     suppressClick = false;
     if (e.button !== 0) return;
     // 条目行本身是 button，不能靠 NO_DRAG 的 button 选择器一刀切：
-    // 行内（除行尾操作钮）允许长按拖动，其余交互控件一律不参与
+    // 行内（除行尾操作钮）允许拖动，其余交互控件一律不参与
     const onRow = e.target.closest && e.target.closest(".row");
     if (!onRow && e.target.closest && e.target.closest(NO_DRAG)) return;
     if (onRow && e.target.closest && e.target.closest(".row-act")) return;
     const sx = e.clientX, sy = e.clientY;
     let timer = null;
+    let started = false;
     const cleanup = () => {
       if (timer) { clearTimeout(timer); timer = null; }
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", cleanup);
     };
-    const onMove = (ev) => {
-      if (Math.abs(ev.clientX - sx) > 4 || Math.abs(ev.clientY - sy) > 4) cleanup();
-    };
-    timer = setTimeout(() => {
-      timer = null;
+    const startDrag = () => {
+      if (started) return;
       const api = window.pywebview && window.pywebview.api;
-      if (api && typeof api.drag_window === "function") {
-        suppressClick = true;
-        try { api.drag_window(); } catch (_) { /* 忽略桥错误 */ }
+      if (!api || typeof api.drag_window !== "function") return;
+      started = true;
+      suppressClick = true;
+      cleanup();
+      try { api.drag_window(); } catch (_) {
+        started = false;
+        suppressClick = false;
       }
-    }, 220);
+    };
+    const onMove = (ev) => {
+      if (Math.abs(ev.clientX - sx) > 4 || Math.abs(ev.clientY - sy) > 4) startDrag();
+    };
+    timer = setTimeout(startDrag, 220);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", cleanup);
   });
 
-  if (inApp) el.palette.title = "长按面板（含条目）可拖动窗口";
+  if (inApp) el.palette.title = "按住面板（含条目）拖动窗口";
 
   window.addEventListener("resize", () => {
     if (state.open) placeLine();
