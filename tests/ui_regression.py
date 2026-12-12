@@ -717,11 +717,11 @@ def test_pillbar_layout(page, inst):
     assert s["catbarRadius"] == "999px", "分类应为胶囊形：%r" % s["catbarRadius"]
     assert s["catNames"][0] == "全部", s["catNames"]
     assert "常用" not in s["catNames"], "「常用」不应出现在胶囊条：%r" % s["catNames"]
-    # 激活态胶囊为墨色填充，刷新后选中态保持
+    # 激活态胶囊为深色（Apple label 色）填充，刷新后选中态保持
     page.click('#catList .cat[title="工作"]')
     page.wait_for_timeout(80)
     bg = page.evaluate("() => getComputedStyle(document.querySelector('#catList .cat.active')).backgroundColor")
-    assert bg == "rgb(27, 23, 18)", bg
+    assert bg == "rgb(29, 29, 31)", bg
     page.reload()
     page.wait_for_selector("#catList .cat")
     assert st(page)["activeCat"] == "c1", "刷新后选中分类未保持"

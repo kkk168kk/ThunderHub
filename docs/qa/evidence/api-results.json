@@ -1,13 +1,13 @@
 {
-  "generated_at": "2026-12-12T13:54:45",
-  "started_at": "2026-12-12 13:54:40",
-  "duration_s": 5.1,
+  "generated_at": "2026-12-12T14:02:31",
+  "started_at": "2026-12-12 14:02:26",
+  "duration_s": 5.2,
   "command": "python tests/api_acceptance.py",
   "checks": [
     {
       "name": "export.export_ok",
       "status": "pass",
-      "detail": "status=200 body={'ok': True, 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-h_n_hz8e\\\\export.json'} exists=True"
+      "detail": "status=200 body={'ok': True, 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-g11eg03d\\\\export.json'} exists=True"
     },
     {
       "name": "export.payload_app",
@@ -22,7 +22,7 @@
     {
       "name": "export.payload_items",
       "status": "pass",
-      "detail": "items=[{'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-h_n_hz8e\\\\probe.bat', 'kind': 'script', 'cat': 'c1', 'added': 1700000000}, {'id': 'i2', 'name': 'Windows 文件夹', 'path': 'C:\\\\Windows', 'kind': 'folder', 'cat': 'c1', 'added': 1700000001}, {'id': 'i3', 'name': '示例网址', 'path': 'https://example.com', 'kind': 'link', 'cat': 'c2', 'added': 1700000002}]"
+      "detail": "items=[{'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-g11eg03d\\\\probe.bat', 'kind': 'script', 'cat': 'c1', 'added': 1700000000}, {'id': 'i2', 'name': 'Windows 文件夹', 'path': 'C:\\\\Windows', 'kind': 'folder', 'cat': 'c1', 'added': 1700000001}, {'id': 'i3', 'name': '示例网址', 'path': 'https://example.com', 'kind': 'link', 'cat': 'c2', 'added': 1700000002}]"
     },
     {
       "name": "export.payload_cats",
@@ -67,7 +67,7 @@
     {
       "name": "set_cat.move",
       "status": "pass",
-      "detail": "item={'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-h_n_hz8e\\\\probe.bat', 'kind': 'script', 'cat': 'c2', 'added': 1700000000}"
+      "detail": "item={'id': 'i1', 'name': '探针脚本', 'path': 'C:\\\\Users\\\\JUNYUZ~1\\\\AppData\\\\Local\\\\Temp\\\\thunderhub-api-g11eg03d\\\\probe.bat', 'kind': 'script', 'cat': 'c2', 'added': 1700000000}"
     },
     {
       "name": "set_cat.unknown_fallback_default",
@@ -308,23 +308,23 @@
   "repo_before": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
-    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
+    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
+    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
-    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
-    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
+    "app/index.html": "D0055BFD374503985C5B83DE2FA94CA636056E10EACAAC3C8098D53895716885",
+    "app/style.css": "ADC803DEA45C0CF9889B49645749F4E4A7F4FA91F7F53C170F336F01A2C8B5A2",
     "docs/qa/acceptance-criteria.md": "06EC18A6DEE34D18A9F8CA5A71EFCF5B5D978FFF25FCD052F2233C6AB00E75E6"
   },
   "repo_after": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
-    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
+    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
+    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
-    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
-    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
+    "app/index.html": "D0055BFD374503985C5B83DE2FA94CA636056E10EACAAC3C8098D53895716885",
+    "app/style.css": "ADC803DEA45C0CF9889B49645749F4E4A7F4FA91F7F53C170F336F01A2C8B5A2",
     "docs/qa/acceptance-criteria.md": "06EC18A6DEE34D18A9F8CA5A71EFCF5B5D978FFF25FCD052F2233C6AB00E75E6"
   },
   "repo_changed": [],

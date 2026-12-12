@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-12T13:54:53",
+  "generated_at": "2026-12-12T14:05:30",
   "command": "python tests/e2e_acceptance.py",
-  "started_at": "2026-12-12 13:52:35",
-  "duration_s": 137.3,
-  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-x0syx96i",
-  "base_url": "http://127.0.0.1:13596/",
+  "started_at": "2026-12-12 14:03:18",
+  "duration_s": 131.8,
+  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-_859__k7",
+  "base_url": "http://127.0.0.1:3669/",
   "browser": "Chromium headless (Playwright), viewport 1280x800",
   "python": "3.12.5",
   "summary": {
@@ -13,40 +13,38 @@
     "fail": 0,
     "manual": 56
   },
-  "verdict": "NEEDS_REVISION",
+  "verdict": "PASS",
   "repo_before": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
-    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
+    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
+    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
     "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
-    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
-    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
-    "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
-    "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
-    "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
-    "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
-    "docs/qa/acceptance-criteria.md": "193877226EC350389309BB875A217801F9C2B7E679298F4EE04510F607F2E545"
-  },
-  "repo_after": {
-    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
-    "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
-    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
-    "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
-    "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
-    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
-    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
+    "app/index.html": "D0055BFD374503985C5B83DE2FA94CA636056E10EACAAC3C8098D53895716885",
+    "app/style.css": "ADC803DEA45C0CF9889B49645749F4E4A7F4FA91F7F53C170F336F01A2C8B5A2",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
     "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
     "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
     "docs/qa/acceptance-criteria.md": "06EC18A6DEE34D18A9F8CA5A71EFCF5B5D978FFF25FCD052F2233C6AB00E75E6"
   },
-  "repo_changed": [
-    "docs/qa/acceptance-criteria.md"
-  ],
+  "repo_after": {
+    "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
+    "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
+    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
+    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
+    "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
+    "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
+    "app/index.html": "D0055BFD374503985C5B83DE2FA94CA636056E10EACAAC3C8098D53895716885",
+    "app/style.css": "ADC803DEA45C0CF9889B49645749F4E4A7F4FA91F7F53C170F336F01A2C8B5A2",
+    "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
+    "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
+    "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
+    "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
+    "docs/qa/acceptance-criteria.md": "06EC18A6DEE34D18A9F8CA5A71EFCF5B5D978FFF25FCD052F2233C6AB00E75E6"
+  },
+  "repo_changed": [],
   "repo_pollution": {
     "before": {
       "data_file": true,
@@ -66,7 +64,7 @@
     {
       "ac": "AC-001",
       "status": "pass",
-      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.4ms（≤200ms），open=True focus=True",
+      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x37；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True",
       "shot": "docs/qa/evidence/ac001-rename-expanded.png"
     },
     {
@@ -102,13 +100,13 @@
     {
       "ac": "AC-007",
       "status": "pass",
-      "evidence": "顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 417x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘",
+      "evidence": "顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 418x37、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘",
       "shot": "docs/qa/evidence/ac007-collapsed-rename-saved.png"
     },
     {
       "ac": "AC-008",
       "status": "pass",
-      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.4ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput'",
+      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.0ms ≤200ms），标题「新建分类」，输入框 420x38（≥100px 宽），自动聚焦，'catNameInput'",
       "shot": "docs/qa/evidence/ac008-new-category.png"
     },
     {
@@ -234,7 +232,7 @@
     {
       "ac": "AC-029",
       "status": "pass",
-      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [341, 37]}",
+      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [350, 34]}",
       "shot": "docs/qa/evidence/ac029-add-modal.png"
     },
     {
@@ -378,7 +376,7 @@
     {
       "ac": "AC-053",
       "status": "manual",
-      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['86990ed3c7c62472ac1add15c0f2a82f.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
+      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', 'e8f1aa8c1da61639dbceb13432467d48.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
       "shot": ""
     },
     {
@@ -474,7 +472,7 @@
     {
       "ac": "AC-069",
       "status": "pass",
-      "evidence": "40+ 字符分类名：胶囊 .lbl 截断（scrollWidth 516 > clientWidth 140，text-overflow=ellipsis），title 为全名，胶囊宽 219px 不撑破、分类条可横向滚动（overflow-x=auto）",
+      "evidence": "40+ 字符分类名：胶囊 .lbl 截断（scrollWidth 515 > clientWidth 140，text-overflow=ellipsis），title 为全名，胶囊宽 215px 不撑破、分类条可横向滚动（overflow-x=auto）",
       "shot": "docs/qa/evidence/ac069-long-name.png"
     },
     {
@@ -546,7 +544,7 @@
     {
       "ac": "AC-081",
       "status": "pass",
-      "evidence": "双击路径/图标/类型标签均不进入改名；双击卡片非名称空白处也不误触发改名（该区域元素 {'x': 1246, 'y': 255, 'tag': 'DIV', 'cls': 'grid'}）；点击行为仍按 AC-074 启动（/api/launch 已收到 6 次请求）",
+      "evidence": "双击路径/图标/类型标签均不进入改名；双击卡片非名称空白处也不误触发改名（该区域元素 {'x': 1246, 'y': 250, 'tag': 'DIV', 'cls': 'grid'}）；点击行为仍按 AC-074 启动（/api/launch 已收到 6 次请求）",
       "shot": ""
     },
     {
@@ -942,13 +940,13 @@
     {
       "ac": "AC-147",
       "status": "pass",
-      "evidence": "第 2 步：标题「先装东西进来」，高亮覆盖网格区域 [-8, 97, 1296, 711]，出现「上一步」，文案提及拖拽/按 A",
+      "evidence": "第 2 步：标题「先装东西进来」，高亮覆盖网格区域 [-8, 92, 1296, 716]，出现「上一步」，文案提及拖拽/按 A",
       "shot": ""
     },
     {
       "ac": "AC-148",
       "status": "pass",
-      "evidence": "第 3 步：标题「分好类，不乱」，高亮覆盖顶部胶囊条区域（hole [-8, 46, 1296, 114] ⊇ catbar [0, 50, 1280, 55]；左/上边距受视口钳制）",
+      "evidence": "第 3 步：标题「分好类，不乱」，高亮覆盖顶部胶囊条区域（hole [-8, 45, 1296, 110] ⊇ catbar [0, 50, 1280, 50]；左/上边距受视口钳制）",
       "shot": ""
     },
     {
@@ -984,7 +982,7 @@
     {
       "ac": "AC-154",
       "status": "pass",
-      "evidence": "toast 底部居中（中心 x=640/1280，底距 24px），约 2.4s 后自动消失；错误 toast 红底（rgb(210, 64, 30)）白字",
+      "evidence": "toast 底部居中（中心 x=640/1280，底距 26px），约 2.4s 后自动消失；错误 toast 红底（rgb(255, 59, 48)）白字",
       "shot": ""
     },
     {
@@ -1014,7 +1012,7 @@
     {
       "ac": "AC-159",
       "status": "pass",
-      "evidence": "在窗口右下角右键卡片：菜单自动左上钳制，四周边距≥8px（[1120, 580, 1272, 792]，视口 1280x800）",
+      "evidence": "在窗口右下角右键卡片：菜单自动左上钳制，四周边距≥8px（[1120, 593, 1272, 792]，视口 1280x800）",
       "shot": ""
     },
     {
@@ -1032,7 +1030,7 @@
     {
       "ac": "AC-162",
       "status": "pass",
-      "evidence": "印章 position=fixed，固定在右下角（right 20px / bottom 20px），不被卡片遮挡，点击可弹出位于遮罩之上的弹层",
+      "evidence": "印章 position=fixed，固定在右下角（right 22px / bottom 22px），不被卡片遮挡，点击可弹出位于遮罩之上的弹层",
       "shot": ""
     },
     {

@@ -14,7 +14,7 @@ Make enough of them, and a problem appears: your desktop and folders fill up wit
 
 Thunder·HUB is built for exactly that: **collect your bats (plus apps, shortcuts, folders and URLs), sort them into categories, then summon the launcher with a global hotkey — find it, click it, open it.** Always within reach.
 
-A lightweight local launcher for Windows: double-click one `.bat` and a frameless app window opens; when you're done it retreats to the system tray. The UI is a cream-paper, black-ink, red-stamp sticker style.
+A lightweight local launcher for Windows: double-click one `.bat` and a frameless app window opens; when you're done it retreats to the system tray. The UI follows an Apple-style design language: system fonts, translucent materials, restrained grays with a blue accent.
 
 ## Screenshots
 
@@ -90,7 +90,7 @@ server.py              Local server + window/tray/hotkey/icon extraction (stdlib
 icons.ps1              exe / lnk icon extraction (PowerShell)
 app/
   index.html           UI structure
-  style.css            Paper-sticker styling
+  style.css            Apple-style design language
   app.js               All frontend interactions
 requirements.txt       Dependency list
 ```

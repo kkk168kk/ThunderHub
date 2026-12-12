@@ -3025,7 +3025,7 @@ def t_ac154_toast(page, inst, R):
         text: document.querySelector('#toast').textContent})""")
     ok = (not s["hidden"] and abs(s["cx"] - s["vw"] / 2) <= 3 and 10 <= s["bottomGap"] <= 45
           and hidden and "err" in err["cls"] and err["text"] == "分类名不能为空。"
-          and err["bg"] == "rgb(210, 64, 30)")
+          and err["bg"] == "rgb(255, 59, 48)")
     R.check("AC-154", ok,
             "toast 底部居中（中心 x=%d/%d，底距 %dpx），约 2.4s 后自动消失；错误 toast 红底（%s）白字"
             % (s["cx"], s["vw"], s["bottomGap"], err["bg"]),
