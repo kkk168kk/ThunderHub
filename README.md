@@ -2,7 +2,7 @@
 
 **中文** | [English](README_EN.md)
 
-![Thunder·HUB](docs/hero.jpg)
+![Thunder·HUB](docs/hero.jpg?v=20261212)
 
 > AI 时代，每个人桌面上都躺着一堆 bat——Thunder·HUB 把它们收进来、分好类、一键启动。
 
@@ -20,11 +20,11 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 
 | 主界面 | 卡片右键菜单 |
 | --- | --- |
-| ![主界面](docs/screenshots/main.png) | ![右键菜单](docs/screenshots/context-menu.png) |
+| ![主界面](docs/screenshots/main.png?v=20261212) | ![右键菜单](docs/screenshots/context-menu.png?v=20261212) |
 
 | 设置面板 | 新手引导 |
 | --- | --- |
-| ![设置](docs/screenshots/settings.png) | ![新手引导](docs/screenshots/tour.png) |
+| ![设置](docs/screenshots/settings.png?v=20261212) | ![新手引导](docs/screenshots/tour.png?v=20261212) |
 
 ---
 

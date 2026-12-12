@@ -2,7 +2,7 @@
 
 [中文](README.md) | **English**
 
-![Thunder·HUB](docs/hero.jpg)
+![Thunder·HUB](docs/hero.jpg?v=20261212)
 
 > In the age of AI, everyone's desktop is littered with .bat files — Thunder·HUB collects them, sorts them, and launches them with one click.
 
@@ -20,11 +20,11 @@ A lightweight local launcher for Windows: double-click one `.bat` and a frameles
 
 | Main window | Card context menu |
 | --- | --- |
-| ![Main window](docs/screenshots/main.png) | ![Context menu](docs/screenshots/context-menu.png) |
+| ![Main window](docs/screenshots/main.png?v=20261212) | ![Context menu](docs/screenshots/context-menu.png?v=20261212) |
 
 | Settings | Onboarding tour |
 | --- | --- |
-| ![Settings](docs/screenshots/settings.png) | ![Tour](docs/screenshots/tour.png) |
+| ![Settings](docs/screenshots/settings.png?v=20261212) | ![Tour](docs/screenshots/tour.png?v=20261212) |
 
 ---
 
