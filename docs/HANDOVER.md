@@ -77,6 +77,8 @@ Thunder Hub.bat  →  pythonw server.py
 ### 4.1 主窗口为什么是 `/spotlight?inapp=1`
 
 - `main()` 里写死这个 URL；老界面留在 `/`（**不要删**，172 条 AC 与回退都靠它）。
+- ⚠️ `/spotlight` → `/spotlight/` 的 302 必须**保留查询串**（server.py 已处理并有断言）：
+  早期版本 302 丢掉 `?inapp=1`，导致主窗口实际停在空闲态、页面自己抢 `Alt+D` 与全局热键双触发。
 - `?inapp=1` 的语义：页面开局自动打开面板、**不再绑定** `Alt+D`（全局热键由后端负责，避免一次按键切两次）、
   `Esc` 关面板后调用 `window.pywebview.api.hide_window()` 把窗口收回托盘。
 - 判断写在 `spotlight.js` 顶部：`new URLSearchParams(location.search).has("inapp")`。
@@ -102,11 +104,16 @@ Thunder Hub.bat  →  pythonw server.py
 
 ### 4.4 长按拖拽
 
-- 前端：`pointerdown` 在非交互区域（排除 `input,button,a,textarea,select,.row,.tab,.close,.manage`）
-  计时 220ms；期间位移 >4px 取消；到点调 `window.pywebview.api.drag_window()`。
-- 后端 `JsApi.drag_window()`：`ReleaseCapture()` + `PostMessageW(hwnd, WM_NCLBUTTONDOWN, HTCAPTION, 0)`
-  ——交给系统拖，松手自动结束，窗口 `moved` 事件会触发位置防抖落盘。
+- 前端：`pointerdown` 在非交互区域（排除 `input,button,a,textarea,select,.tab,.close,.manage,.menu,.row-act`；
+  **条目行本身允许长按拖**，行尾操作钮除外）计时 220ms；期间位移 >4px 取消；到点调 `window.pywebview.api.drag_window()`。
+  拖动触发后松手产生的 `click` 会被吞掉（`suppressClick`），避免拖完误打开条目。
+- 后端 `JsApi.drag_window()`：**后台线程轮询** `GetAsyncKeyState(VK_LBUTTON)` + `GetCursorPos`，
+  跟随光标 `SetWindowPos`（NOSIZE|NOZORDER|NOACTIVATE），松开左键即结束（另有 600s 兜底）。
+  ⚠️ 不要用回 `ReleaseCapture + PostMessageW(WM_NCLBUTTONDOWN, HTCAPTION)`：本机（Win10 19045 + WebView2）
+  上进不了系统移动循环，表现为完全拖不动（2026-12-12 实测）。
 - 位置记忆：`win.events.moved += _schedule_save(x=..., y=...)`（0.8s 防抖）；首次无记录居中。
+- 真机验证：`python tests\realwin\drag_check.py`（真实窗口长按拖动 + 位置落盘断言，截图存
+  `docs/qa/evidence/realwin/drag-check-*.png`；运行前需退出正在使用的实例）。
 
 ### 4.5 管理窗口（老界面）
 

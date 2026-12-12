@@ -574,10 +574,11 @@ class Handler(BaseHTTPRequestHandler):
             self._json({"ok": True})
             os._exit(0)
         # 新版「聚焦」界面（实验）：/spotlight 提供 spotlight/ 下的静态资源
-        # 末尾斜杠必须保留：页面里的 css/js 是相对路径，少了斜杠会解析到站点根目录
+        # 末尾斜杠必须保留：页面里的 css/js 是相对路径，少了斜杠会解析到站点根目录；
+        # 查询串也要带上，否则主窗口的 ?inapp=1 会在 302 里被丢掉
         if path == "/spotlight":
             self.send_response(302)
-            self.send_header("Location", "/spotlight/")
+            self.send_header("Location", "/spotlight/" + (("?" + u.query) if u.query else ""))
             self.send_header("Content-Length", "0")
             self.end_headers()
             return
@@ -907,6 +908,10 @@ def _foreground_window():
     return True
 
 
+_DRAG_LOCK = threading.Lock()
+_DRAG_ACTIVE = {"on": False}
+
+
 class JsApi:
     """Exposed to the page as window.pywebview.api (custom title bar)."""
 
@@ -922,14 +927,49 @@ class JsApi:
         return _hwnd_by_title(self._title)
 
     def drag_window(self):
-        """把「长按面板空白处」交给系统做窗口拖动（松手即结束）。"""
+        """把「长按面板空白处」变成窗口拖动：后台线程跟随光标 SetWindowPos，松开左键结束。
+
+        原先的 ReleaseCapture + PostMessageW(WM_NCLBUTTONDOWN, HTCAPTION) 让系统接管拖动，
+        在本机（Win10 + WebView2）上进不了系统移动循环，表现为完全拖不动；
+        改为主动轮询光标位置移动窗口，行为与系统拖动一致（松手即停，moved 事件照常落盘）。
+        """
         import ctypes
+        from ctypes import wintypes
         h = self._hwnd()
         if not h:
             return False
         u = ctypes.windll.user32
+        with _DRAG_LOCK:
+            if _DRAG_ACTIVE["on"]:
+                return True  # 上一次还没松手，别起第二个线程
+            _DRAG_ACTIVE["on"] = True
         u.ReleaseCapture()
-        u.PostMessageW(h, 0xA1, 2, 0)  # WM_NCLBUTTONDOWN + HTCAPTION
+
+        def _run():
+            try:
+                pt0 = wintypes.POINT()
+                u.GetCursorPos(ctypes.byref(pt0))
+                rc = wintypes.RECT()
+                u.GetWindowRect(h, ctypes.byref(rc))
+                x0, y0 = rc.left, rc.top
+                swp = 0x0001 | 0x0004 | 0x0010  # NOSIZE | NOZORDER | NOACTIVATE
+                deadline = time.time() + 600    # 兜底：哪怕按键状态丢了也不超 10 分钟
+                while time.time() < deadline:
+                    if not (u.GetAsyncKeyState(0x01) & 0x8000):  # VK_LBUTTON 松开即结束
+                        break
+                    pt = wintypes.POINT()
+                    u.GetCursorPos(ctypes.byref(pt))
+                    u.SetWindowPos(h, 0,
+                                   x0 + pt.x - pt0.x, y0 + pt.y - pt0.y,
+                                   0, 0, swp)
+                    time.sleep(0.008)
+            except Exception:
+                pass
+            finally:
+                with _DRAG_LOCK:
+                    _DRAG_ACTIVE["on"] = False
+
+        threading.Thread(target=_run, daemon=True).start()
         return True
 
     def open_manager(self):

@@ -585,6 +585,34 @@ def run():
                   drag_calls == ["drag"] and "hide" in close_on_button and "drag" not in close_on_button,
                   "drag=%r button=%r" % (drag_calls, close_on_button))
 
+            # ③b 长按条目行 → 同样触发拖拽，且松手不打开条目；快速点击 → 正常打开
+            pb.evaluate("() => window.__spotlight.open()")
+            wait_overlay(pb, True)
+            pb.wait_for_timeout(200)
+            pb.evaluate("() => { window.__calls = []; }")
+            rowbox = pb.locator("#list .row").first.bounding_box()
+            pb.mouse.move(rowbox["x"] + rowbox["width"] / 2,
+                          rowbox["y"] + rowbox["height"] / 2)
+            pb.mouse.down()
+            pb.wait_for_timeout(340)
+            pb.mouse.up()
+            pb.wait_for_timeout(120)
+            row_drag = pb.evaluate("""() => ({
+                calls: window.__calls.slice(),
+                toast: document.querySelector('#toast').classList.contains('is-show')})""")
+            pb.evaluate("() => { window.__calls = []; }")
+            pb.locator("#list .row").first.click()
+            pb.wait_for_timeout(150)
+            row_click = pb.evaluate("""() => ({
+                calls: window.__calls.slice(),
+                toast: document.querySelector('#toast').classList.contains('is-show')})""")
+            check("长按条目行也能拖动窗口，且松手不会误打开",
+                  row_drag["calls"] == ["drag"] and not row_drag["toast"],
+                  "calls=%r toast=%s" % (row_drag["calls"], row_drag["toast"]))
+            check("快速点击条目仍然正常打开",
+                  row_click["calls"] == [] and row_click["toast"],
+                  "calls=%r toast=%s" % (row_click["calls"], row_click["toast"]))
+
             check("点「管理」会打开管理窗口", manage_calls == ["manage"], "calls=%r" % (manage_calls,))
 
             check("窗口重新获得焦点后光标回到搜索框", refocus == "q", "focus=%s" % refocus)
@@ -608,6 +636,19 @@ def run():
                       st2b == 200 and "field-mark".encode("utf-8") in body2b
                       and b"brand-mark.png" in body2b,
                       "status=%d" % st2b)
+                # 302 补斜杠不能把查询串丢掉（主窗口靠 ?inapp=1 进入应用内模式）
+                class _NoRedirect(urllib.request.HTTPRedirectHandler):
+                    def redirect_request(self, *a, **k):
+                        return None
+                try:
+                    urllib.request.build_opener(_NoRedirect).open(hbase + "/spotlight?inapp=1",
+                                                                  timeout=5)
+                    redir = (0, "")
+                except urllib.error.HTTPError as e:
+                    redir = (e.code, e.headers.get("Location", ""))
+                check("302 补斜杠保留查询串（?inapp=1 不丢失）",
+                      redir[0] == 302 and redir[1] == "/spotlight/?inapp=1",
+                      "code=%s location=%r" % redir)
                 st3, ctype3, css = http_get(hbase + "/spotlight/spotlight.css")
                 check("静态资源 MIME 正确（css + charset）",
                       st3 == 200 and "text/css" in ctype3 and b"--accent" in css,

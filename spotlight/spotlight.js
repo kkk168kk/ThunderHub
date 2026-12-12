@@ -238,7 +238,10 @@
         state.sel = i;
         paintSelection();
       });
-      row.addEventListener("click", () => openItem(item));
+      row.addEventListener("click", () => {
+        if (suppressClick) { suppressClick = false; return; }
+        openItem(item);
+      });
       el.list.appendChild(row);
     });
 
@@ -426,10 +429,19 @@
     if (state.open && document.activeElement !== el.input) el.input.focus();
   });
 
-  /* 长按面板空白处 → 交给系统拖动窗口（输入框/按钮/行 不参与） */
-  const NO_DRAG = "input,button,a,textarea,select,.row,.tab,.close,.manage";
+  /* 长按面板任意非交互位置（含条目行）→ 后台跟随光标拖动窗口。
+     行内长按也允许拖：220ms 内移动 >4px 视为划动取消；拖动触发后松开时的 click 要吞掉，
+     否则会误打开条目。 */
+  const NO_DRAG = "input,button,a,textarea,select,.tab,.close,.manage,.menu,.row-act";
+  let suppressClick = false;
   el.palette.addEventListener("pointerdown", (e) => {
-    if (e.button !== 0 || (e.target.closest && e.target.closest(NO_DRAG))) return;
+    suppressClick = false;
+    if (e.button !== 0) return;
+    // 条目行本身是 button，不能靠 NO_DRAG 的 button 选择器一刀切：
+    // 行内（除行尾操作钮）允许长按拖动，其余交互控件一律不参与
+    const onRow = e.target.closest && e.target.closest(".row");
+    if (!onRow && e.target.closest && e.target.closest(NO_DRAG)) return;
+    if (onRow && e.target.closest && e.target.closest(".row-act")) return;
     const sx = e.clientX, sy = e.clientY;
     let timer = null;
     const cleanup = () => {
@@ -444,6 +456,7 @@
       timer = null;
       const api = window.pywebview && window.pywebview.api;
       if (api && typeof api.drag_window === "function") {
+        suppressClick = true;
         try { api.drag_window(); } catch (_) { /* 忽略桥错误 */ }
       }
     }, 220);
@@ -451,7 +464,7 @@
     window.addEventListener("pointerup", cleanup);
   });
 
-  if (inApp) el.palette.title = "按住空白处可拖动窗口";
+  if (inApp) el.palette.title = "长按面板（含条目）可拖动窗口";
 
   window.addEventListener("resize", () => {
     if (state.open) placeLine();
