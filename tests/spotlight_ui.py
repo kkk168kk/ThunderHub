@@ -558,14 +558,17 @@ def run():
             pb.wait_for_timeout(150)
             close_on_button = pb.evaluate("() => window.__calls.slice()")
 
-            # ④ 管理入口
+            # ④ 管理入口：演示数据下只提示，不进管理模式、不开新窗口
             pb.evaluate("() => { window.__calls = []; }")
             pb.evaluate("() => window.__spotlight.open()")
             wait_overlay(pb, True)
             pb.wait_for_timeout(200)
             pb.click("#manageBtn")
             pb.wait_for_timeout(150)
-            manage_calls = pb.evaluate("() => window.__calls.slice()")
+            manage_state = pb.evaluate("""() => ({
+                calls: window.__calls.slice(),
+                manage: document.body.classList.contains('is-manage'),
+                toast: document.querySelector('#toast').textContent})""")
 
             # ⑤ 窗口重新获得焦点 → 光标回到搜索框
             pb.evaluate("() => document.querySelector('#q').blur()")
@@ -599,21 +602,28 @@ def run():
             pb.wait_for_timeout(120)
             row_drag = pb.evaluate("""() => ({
                 calls: window.__calls.slice(),
-                toast: document.querySelector('#toast').classList.contains('is-show')})""")
+                toast: document.querySelector('#toast').classList.contains('is-show'),
+                toastText: document.querySelector('#toast').textContent})""")
             pb.evaluate("() => { window.__calls = []; }")
             pb.locator("#list .row").first.click()
             pb.wait_for_timeout(150)
             row_click = pb.evaluate("""() => ({
                 calls: window.__calls.slice(),
-                toast: document.querySelector('#toast').classList.contains('is-show')})""")
+                toast: document.querySelector('#toast').classList.contains('is-show'),
+                toastText: document.querySelector('#toast').textContent})""")
             check("长按条目行也能拖动窗口，且松手不会误打开",
-                  row_drag["calls"] == ["drag"] and not row_drag["toast"],
-                  "calls=%r toast=%s" % (row_drag["calls"], row_drag["toast"]))
+                  row_drag["calls"] == ["drag"]
+                  and not (row_drag["toast"] and row_drag["toastText"].startswith("已打开 ·")),
+                  "calls=%r toast=%s text=%r" % (row_drag["calls"], row_drag["toast"], row_drag["toastText"]))
             check("快速点击条目仍然正常打开",
-                  row_click["calls"] == [] and row_click["toast"],
-                  "calls=%r toast=%s" % (row_click["calls"], row_click["toast"]))
+                  row_click["calls"] == [] and row_click["toast"]
+                  and row_click["toastText"].startswith("已打开 ·"),
+                  "calls=%r toast=%s text=%r" % (row_click["calls"], row_click["toast"], row_click["toastText"]))
 
-            check("点「管理」会打开管理窗口", manage_calls == ["manage"], "calls=%r" % (manage_calls,))
+            check("演示数据下点「管理」只提示、不进管理模式、不开新窗口",
+                  manage_state["calls"] == [] and not manage_state["manage"]
+                  and "本机应用" in manage_state["toast"],
+                  "state=%r" % (manage_state,))
 
             check("窗口重新获得焦点后光标回到搜索框", refocus == "q", "focus=%s" % refocus)
 
@@ -676,6 +686,163 @@ def run():
                       s2["source"] == "server" and "本机" in s2["status"]
                       and s2["names"] == ["真实条目"] and s2["tabs"] == ["all", "default"],
                       "source=%s status=%r names=%r" % (s2["source"], s2["status"], s2["names"]))
+
+                # ------------------------------------------ 浮层内管理模式
+                merrs = []
+                page2.on("pageerror", lambda e: merrs.append(str(e)))
+
+                def api_get(pth):
+                    st_, _, body_ = http_get(hbase + pth)
+                    return json.loads(body_.decode("utf-8")) if st_ == 200 else None
+
+                # 进入管理模式：行尾 ⋯、添加行、Tab ＋ 都出现
+                page2.click("#manageBtn")
+                page2.wait_for_timeout(260)
+                m0 = page2.evaluate("""() => ({
+                    manage: document.body.classList.contains('is-manage'),
+                    acts: document.querySelectorAll('#list .row-act').length,
+                    addRow: !!document.querySelector('#addRow'),
+                    tabAdd: document.querySelectorAll('#tabs .tab-add').length,
+                    btnLabel: document.querySelector('#manageBtn span').textContent,
+                    enterHint: document.querySelector('#enterHint').textContent,
+                    escHint: document.querySelector('#escHint').textContent})""")
+                check("管理模式：行尾 ⋯、添加收藏行、Tab ＋ 就位，按钮变「完成」",
+                      m0["manage"] and m0["acts"] == 1 and m0["addRow"]
+                      and m0["tabAdd"] == 1 and m0["btnLabel"] == "完成"
+                      and m0["enterHint"] == "操作" and m0["escHint"] == "完成",
+                      "state=%r" % (m0,))
+
+                # 行菜单：4 项操作
+                page2.click("#list .row-act")
+                page2.wait_for_timeout(150)
+                menu_labels = page2.eval_on_selector_all(
+                    ".menu .menu-item", "els => els.map(e => e.textContent)")
+                check("行操作菜单：打开所在位置/重命名/移到分类/删除",
+                      menu_labels == ["打开所在位置", "重命名", "移到分类 ›", "删除"],
+                      "items=%r" % (menu_labels,))
+
+                # 重命名（键盘：菜单首项已聚焦，↓ 到「重命名」，Enter 打开行内输入框）
+                page2.keyboard.press("ArrowDown")
+                page2.keyboard.press("Enter")
+                page2.wait_for_selector(".rename-in", timeout=3000)
+                page2.fill(".rename-in", "重命名条目")
+                page2.keyboard.press("Enter")
+                page2.wait_for_timeout(500)
+                names_after = [i["name"] for i in api_get("/api/items")]
+                check("行内重命名落盘", names_after == ["重命名条目"],
+                      "names=%r" % (names_after,))
+
+                # Tab ＋ 新建分类
+                page2.click("#tabs .tab-add")
+                page2.wait_for_selector("#tabs .tab-input", timeout=3000)
+                page2.keyboard.type("工作")
+                page2.keyboard.press("Enter")
+                page2.wait_for_timeout(500)
+                cats_now = api_get("/api/cats")
+                work = [c for c in cats_now if c["name"] == "工作"]
+                check("Tab ＋ 新建分类落盘并切到该分类",
+                      len(work) == 1 and page2.evaluate(
+                          "() => document.querySelector('#tabs .tab[aria-selected=\"true\"]').dataset.cat")
+                      == work[0]["id"],
+                      "cats=%r" % ([(c["id"], c["name"]) for c in cats_now],))
+
+                # 移到分类（菜单二级）：先回默认分类找到条目，移动后再进入目标分类
+                page2.click('#tabs .tab[data-cat="default"]')
+                page2.click("#list .row-act")
+                page2.wait_for_timeout(150)
+                page2.click('.menu .menu-item:has-text("移到分类")')
+                page2.wait_for_timeout(150)
+                sub_labels = page2.eval_on_selector_all(
+                    ".menu .menu-item", "els => els.map(e => e.textContent)")
+                page2.click('.menu .menu-item:has-text("工作")')
+                page2.wait_for_timeout(500)
+                item_now = api_get("/api/items")[0]
+                check("移到分类：菜单列出分类并落盘",
+                      sub_labels == ["工作"] and item_now["cat"] == work[0]["id"],
+                      "sub=%r cat=%s" % (sub_labels, item_now["cat"]))
+                page2.click('#tabs .tab[data-cat="%s"]' % work[0]["id"])
+
+                # 右键分类 Tab：重命名分类
+                page2.click('#tabs .tab[data-cat="%s"]' % work[0]["id"], button="right")
+                page2.wait_for_timeout(150)
+                cat_menu = page2.eval_on_selector_all(
+                    ".menu .menu-item", "els => els.map(e => e.textContent)")
+                page2.click('.menu .menu-item:has-text("重命名分类")')
+                page2.wait_for_selector("#tabs .tab-input", timeout=3000)
+                page2.keyboard.press("Control+a")
+                page2.keyboard.type("工作区")
+                page2.keyboard.press("Enter")
+                page2.wait_for_timeout(500)
+                cats_now = api_get("/api/cats")
+                check("右键分类 Tab 重命名落盘",
+                      cat_menu == ["重命名分类", "删除分类"]
+                      and [c["name"] for c in cats_now if c["id"] == work[0]["id"]] == ["工作区"],
+                      "menu=%r cats=%r" % (cat_menu, cats_now))
+                leftover_inputs = page2.locator("#tabs .tab-input, #list .rename-in").count()
+                check("分类与条目内联编辑后，旧输入框全部回收",
+                      leftover_inputs == 0, "leftover=%d" % leftover_inputs)
+
+                shot(page2, "spotlight-manage")
+
+                # 删除（两段确认）
+                page2.click("#list .row-act")
+                page2.wait_for_timeout(150)
+                page2.click('.menu .menu-item:has-text("删除")')
+                page2.wait_for_timeout(120)
+                armed = page2.eval_on_selector_all(
+                    ".menu .menu-item", "els => els.map(e => e.textContent)")
+                page2.click('.menu .menu-item:has-text("确认删除")')
+                page2.wait_for_timeout(500)
+                items_now = api_get("/api/items")
+                check("删除需两段确认，确认后落盘",
+                      "确认删除？" in armed and items_now == [],
+                      "armed=%r items=%r" % (armed, items_now))
+
+                # 添加收藏（内联表单）
+                page2.click("#addRow")
+                page2.wait_for_selector("#addForm", timeout=3000)
+                page2.fill("#afName", "新增程序")
+                page2.fill("#afPath", r"C:\Windows\System32\cmd.exe")
+                page2.click("#afOk")
+                page2.wait_for_timeout(500)
+                items_now = api_get("/api/items")
+                added = [i for i in items_now if i["name"] == "新增程序"]
+                check("添加收藏：内联表单提交落盘（自动识别类型/归属当前分类）",
+                      len(added) == 1 and added[0]["kind"] == "app"
+                      and added[0]["cat"] == work[0]["id"],
+                      "items=%r" % (items_now,))
+
+                # 右键分类 → 删除分类（两段确认；分类下条目回落默认分类）
+                page2.click('#tabs .tab[data-cat="%s"]' % work[0]["id"], button="right")
+                page2.wait_for_timeout(150)
+                page2.click('.menu .menu-item:has-text("删除分类")')
+                page2.wait_for_timeout(120)
+                page2.click('.menu .menu-item:has-text("确认删除分类")')
+                page2.wait_for_timeout(500)
+                cats_now = api_get("/api/cats")
+                items_now = api_get("/api/items")
+                check("删除分类：两段确认，分类移除、条目回落默认分类",
+                      [c["id"] for c in cats_now] == ["default"]
+                      and items_now[0]["cat"] == "default",
+                      "cats=%r items=%r" % (cats_now, items_now))
+
+                # Esc 退出管理模式
+                page2.keyboard.press("Escape")
+                page2.wait_for_timeout(260)
+                m9 = page2.evaluate("""() => ({
+                    manage: document.body.classList.contains('is-manage'),
+                    acts: document.querySelectorAll('#list .row-act').length,
+                    addRow: !!document.querySelector('#addRow'),
+                    btnLabel: document.querySelector('#manageBtn span').textContent,
+                    enterHint: document.querySelector('#enterHint').textContent,
+                    escHint: document.querySelector('#escHint').textContent})""")
+                check("Esc 退出管理模式，界面恢复纯浏览",
+                      (not m9["manage"]) and m9["acts"] == 0 and not m9["addRow"]
+                      and m9["btnLabel"] == "管理"
+                      and m9["enterHint"] == "打开" and m9["escHint"] == "关闭",
+                      "state=%r" % (m9,))
+
+                check("管理模式全程无未捕获 JS 异常", not merrs, "errors=%r" % (merrs[:3],))
                 ctx2.close()
             finally:
                 route_proc.terminate()

@@ -9,7 +9,7 @@
 ## 1. 一句话现状
 
 桌面启动器 Thunder·HUB 的主窗口已从「纸感网格启动台」换成一套**聚焦面板**（`spotlight/`）：
-圆角小窗、呼出即打字搜索、`Tab` 切分类、长按拖动、位置记忆；**编辑类功能（新增/改名/分类/删除/排序）通过底栏「管理」打开的独立窗口承载**（该窗口加载的仍是老网格界面）。
+圆角小窗、呼出即打字搜索、`Tab` 切分类、长按拖动、位置记忆；**编辑类功能（新增/改名/分类/移动/删除）由底栏「管理」在当前浮层内完成**，不再跳转独立管理窗口。
 
 老网格界面没有被删除，仍在 `/`，172 条端到端验收（AC）全部针对它。**两套界面并存**是本次交接最重要的事实。
 
@@ -64,7 +64,7 @@ Thunder Hub.bat  →  pythonw server.py
 | `spotlight/mock-data.js` | `file://` 直开/无后端时的演示数据 |
 | `spotlight/brand-mark.png` | 品牌小图（`app.ico` 导出 52px，页面显示 26px） |
 | `app/*` | 老网格界面（管理窗口加载的就是它） |
-| `tests/spotlight_ui.py` | 新界面 39 条断言（Playwright） |
+| `tests/spotlight_ui.py` | 新界面 54 条断言（Playwright，含浮层内管理全流程） |
 | `tests/e2e_acceptance.py` | 老界面 172 条 AC（会重写 `docs/qa/evidence/`） |
 | `docs/qa/` | 验收标准、测试报告、人工清单、截图证据 |
 | `AGENTS.md` / `CHANGELOG.md` | 工作规则 / 逐次改动登记（回退索引） |
@@ -115,15 +115,15 @@ Thunder Hub.bat  →  pythonw server.py
 - 真机验证：`python tests\realwin\drag_check.py`（真实窗口长按拖动 + 位置落盘断言，截图存
   `docs/qa/evidence/realwin/drag-check-*.png`；运行前需退出正在使用的实例）。
 
-### 4.5 管理窗口（老界面）
+### 4.5 浮层内管理模式
 
-- 底栏「管理」→ `JsApi.open_manager()` → `open_manager_window()`：
-  `webview.create_window(MANAGER_TITLE, "http://127.0.0.1:<port>/", 1080×760, js_api=JsApi(MANAGER_TITLE))`。
-- **原生标题栏**（未设 `frameless`），因为它加载的是老界面（自带自绘标题栏）；
-  该窗口的 `JsApi` 通过 `_hwnd_by_title()` 定位自己的 HWND，不会误操作主窗口。
-- 已存在时 `show()/restore()` 复用；窗口被用户关闭后下次点「管理」会重建。
-- ⚠️ **这条链路没有自动化覆盖**（无头环境起不了第二个 pywebview 窗口）。若点「管理」无反应，
-  先看 `open_manager_window()` 的返回与 pywebview 日志，再判断是不是 `create_window` 时机问题。
+- 底栏「管理」→ `setManage(true)`：只切换当前面板状态，按钮变为「完成」，不再调用 `open_manager()` 或跳转 `/`。
+- 条目行外包 `.row-wrap`，行尾「⋯」与行点击都打开同一个浮出菜单：打开所在位置、行内重命名、移到分类、两段确认删除；菜单支持 `↑` / `↓` / `Enter`。
+- 分类 Tab 的「＋」就地新建；自定义分类 Tab 右键提供重命名与两段确认删除。「全部」和默认分类受保护，不出现在删除菜单中。
+- 「添加收藏…」在列表顶部展开内联表单，走现有 `/api/items`；「浏览…」复用 `/api/browse`。
+- 管理操作后使用专用 `reload()` 重取 `/api/items` 与 `/api/cats`：**不能复用 `loadData()`**，否则条目删空时会错误回退到演示数据。
+- `renderCats()` 必须同时清理 `.tab`、`.tab-add`、`.tab-input`，否则新建／重命名分类后旧输入框会残留（本次实测发现并补了回归断言）。
+- 老 `JsApi.open_manager()` 与老网格界面 `/` 仍保留作回退，但不再是聚焦面板的默认管理路径。
 
 ### 4.6 图标与字体
 
@@ -153,7 +153,7 @@ python tests\test_naming.py          # 14 个名称/类型推导用例
 python tests\test_window_state.py    # 11 条窗口位置/尺寸记忆（纯函数）
 python tests\api_acceptance.py       # 59 条 API/纯函数断言
 python tests\ui_regression.py        # 35 条老界面 UI 回归
-python tests\spotlight_ui.py         # 39 条新界面（含 /spotlight 路由、?inapp=1、file://）
+python tests\spotlight_ui.py         # 54 条新界面（含路由、inapp、浮层内管理、file://）
 python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 docs/qa/evidence）
 ```
 
@@ -162,7 +162,7 @@ python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 doc
 1. `Alt+D` 呼出：窗口应有 **14px 圆角**、直接打字进搜索框、`Tab` 换分类、`↑↓` 选择、`Enter` 打开；
 2. 点右上角 `×` 应收回托盘；`Esc` 先清词再关闭；
 3. 长按面板空白 0.2s 拖动窗口 → 关掉再呼出，位置应保持（`launcher-data.json → settings.win`）；
-4. 底栏「管理」→ 应弹出老界面管理窗口，验证新增/改名/分类/删除；
+4. 底栏「管理」→ 应留在当前浮层并显示「完成」；用行尾「⋯」验证改名／移动／两段确认删除，用 Tab「＋」与右键验证分类管理，用「添加收藏…」验证内联新增与系统文件选择器；按 `Esc` 退出管理模式；
 5. 托盘：关闭窗口进托盘、托盘「打开启动台」回来、托盘「退出」结束进程；热键开关与自定义组合键。
 
 ⚠️ `e2e_acceptance.py` 每次都会重写 `docs/qa/evidence/*`（20+ 张截图、`results.json`、`ac-table.md`、`test-report.md`）。
@@ -173,14 +173,12 @@ python tests\e2e_acceptance.py       # 172 条 AC（约 8 分钟，会重写 doc
 ## 6. 待办 / 建议接手顺序
 
 **P0（先确认现状是否能让用户接受）**
-1. 真机验证：圆角是否可见（Win10 region 硬边）、长按拖拽是否顺手、管理窗口能否打开、位置记忆是否生效。
+1. 真机验证：圆角是否可见（Win10 region 硬边）、长按拖拽是否顺手、浮层内管理是否符合预期、位置记忆是否生效。
 2. 若用户希望「面板浮在桌面上、能看到桌面/毛玻璃」：需要透明窗口方案（`transparent=True` + 页面背景透明 + 面板自身圆角/阴影）。
    **必须先做一版可回退的试验**，WebView2 透明在某些显卡/系统上会渲染成黑底。
 
 **P1（体验缺口）**
-3. **管理能力并入新界面**：目前靠独立窗口过渡。可逐步迁：行右键菜单（打开所在位置 / 重命名 / 移到分类 / 移除）、
-   分类 Tab 右键（新建/改名/删除/换色）、`Alt+A` 添加收藏弹层（含「浏览…」调 `/api/browse`）、拖拽排序（`/api/order`、`/api/cats/order`）。
-   老界面 `app/app.js` 里已有全部逻辑，可直接搬（DOM 结构不同，注意事件与状态）。
+3. **拖拽排序**：浮层内管理已覆盖新增/改名/分类/移动/删除，尚未搬入条目与分类拖拽排序（可复用 `/api/order`、`/api/cats/order`）。
 4. **真实程序图标**：行内图标可改成 `/api/icon?path=` 的真实图标（需要加载态与失败回退，会影响行高对齐）。
 5. **拼音首字母搜索**（当前只匹配名称/路径/分类的字面）。
 6. **`Tab` 与无障碍的冲突**：现在 `Tab` 被分类切换占用，焦点遍历被打断；可改 `Ctrl+Tab` 或给 `Tab` 加「焦点在输入框才生效」。
@@ -229,7 +227,7 @@ git revert b74a04a
 - [ ] 跑 `test_naming` / `test_window_state` / `api_acceptance` / `ui_regression` / `spotlight_ui`（全绿再动代码）；
 - [ ] 双击 `Thunder Hub.bat`，按第 5 节人工验收走一遍；
 - [ ] 确认 `launcher-data.json` 里 `settings.win` 是否已有记录（决定下次呼出居中还是原位）；
-- [ ] 决定是继续「两套界面并存」还是把管理功能并入新界面（P1-3），再排期。
+- [ ] 确认聚焦面板内的管理模式可用；老网格界面仅作保留与回退，继续排期拖拽排序、真实图标等 P1 项。
 
 ---
 
