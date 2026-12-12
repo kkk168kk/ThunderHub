@@ -35,7 +35,6 @@ WIN_TITLE = "Thunder·HUB 启动台"
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 APP_DIR = os.path.join(ROOT, "app")
-SPOTLIGHT_DIR = os.path.join(ROOT, "spotlight")   # 新版「聚焦」界面（实验）
 DATA_FILE = os.path.join(ROOT, "launcher-data.json")
 ICON_DIR = os.path.join(ROOT, ".icons")
 PORT = 47120
@@ -573,29 +572,6 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/shutdown":
             self._json({"ok": True})
             os._exit(0)
-        # 新版「聚焦」界面（实验）：/spotlight 提供 spotlight/ 下的静态资源
-        # 末尾斜杠必须保留：页面里的 css/js 是相对路径，少了斜杠会解析到站点根目录；
-        # 查询串也要带上，否则主窗口的 ?inapp=1 会在 302 里被丢掉
-        if path == "/spotlight":
-            self.send_response(302)
-            self.send_header("Location", "/spotlight/" + (("?" + u.query) if u.query else ""))
-            self.send_header("Content-Length", "0")
-            self.end_headers()
-            return
-        if path == "/spotlight/":
-            path = "/spotlight/index.html"
-        if path.startswith("/spotlight/"):
-            rel = path[len("/spotlight/"):]
-            fp = os.path.normpath(os.path.join(SPOTLIGHT_DIR, rel))
-            if not fp.startswith(SPOTLIGHT_DIR + os.sep) or not os.path.isfile(fp):
-                return self._json({"ok": False}, 404)
-            ctype = mimetypes.guess_type(fp)[0] or "application/octet-stream"
-            with open(fp, "rb") as f:
-                return self._send(
-                    f.read(),
-                    ctype + ("; charset=utf-8"
-                             if ctype.startswith("text/") or
-                             ctype in ("application/javascript", "image/svg+xml") else ""))
         # static
         if path == "/":
             path = "/index.html"
@@ -821,33 +797,6 @@ def _resolve_main_hwnd():
     return best[0]
 
 
-def _hwnd_by_title(title):
-    """按窗口标题在本进程内找顶层窗口（取面积最大的那个）。"""
-    import ctypes
-    from ctypes import wintypes
-    u = ctypes.windll.user32
-    pid = os.getpid()
-    best = [0, 0]
-
-    @ctypes.WINFUNCTYPE(wintypes.BOOL, wintypes.HWND, wintypes.LPARAM)
-    def _cb(h, lp):
-        p = wintypes.DWORD()
-        u.GetWindowThreadProcessId(h, ctypes.byref(p))
-        if p.value == pid:
-            buf = ctypes.create_unicode_buffer(256)
-            u.GetWindowTextW(h, buf, 256)
-            if buf.value == title:
-                rc = wintypes.RECT()
-                u.GetWindowRect(h, ctypes.byref(rc))
-                area = (rc.right - rc.left) * (rc.bottom - rc.top)
-                if area > best[1]:
-                    best[0], best[1] = h, area
-        return True
-
-    u.EnumWindows(_cb, 0)
-    return best[0]
-
-
 def _main_hwnd():
     """优先用运行期解析出的主窗口句柄，失效就重新解析。"""
     import ctypes
@@ -856,44 +805,6 @@ def _main_hwnd():
         return _MAIN_HWND[0]
     _MAIN_HWND[0] = _resolve_main_hwnd()
     return _MAIN_HWND[0]
-
-
-def round_window_corners(hwnd, radius=14):
-    """圆角窗口。
-
-    Win11：顺便让 DWM 用系统圆角（更自然）；
-    Win10：DWM 不支持，改用 SetWindowRgn 把窗口裁成圆角矩形（内容由系统裁切）。
-    """
-    if not hwnd:
-        return False
-    try:
-        import ctypes
-        from ctypes import wintypes
-        pref = ctypes.c_int(2)  # DWMWCP_ROUND
-        ctypes.windll.dwmapi.DwmSetWindowAttribute(
-            wintypes.HWND(hwnd), ctypes.c_int(33),  # DWMWA_WINDOW_CORNER_PREFERENCE
-            ctypes.byref(pref), ctypes.sizeof(pref))
-    except Exception:
-        pass
-    try:
-        import ctypes
-        from ctypes import wintypes
-        u = ctypes.windll.user32
-        rc = wintypes.RECT()
-        u.GetWindowRect(hwnd, ctypes.byref(rc))
-        w = rc.right - rc.left
-        h = rc.bottom - rc.top
-        if w <= 0 or h <= 0:
-            return False
-        # +1 保证右/下边不被切掉 1px（GDI 右开区间）
-        rgn = ctypes.windll.gdi32.CreateRoundRectRgn(
-            0, 0, w + 1, h + 1, radius * 2, radius * 2)
-        if not rgn:
-            return False
-        u.SetWindowRgn(wintypes.HWND(hwnd), rgn, True)
-        return True
-    except Exception:
-        return False
 
 
 def _foreground_window():
@@ -908,77 +819,17 @@ def _foreground_window():
     return True
 
 
-_DRAG_LOCK = threading.Lock()
-_DRAG_ACTIVE = {"on": False}
-
-
 class JsApi:
     """Exposed to the page as window.pywebview.api (custom title bar)."""
 
-    def __init__(self, title=None):
+    def __init__(self):
         self._win = None
         self._max = False
         self._prev = None
-        self._title = title or WIN_TITLE
-
-    def _hwnd(self):
-        if self._title == WIN_TITLE:
-            return _main_hwnd()
-        return _hwnd_by_title(self._title)
-
-    def drag_window(self):
-        """把「长按面板空白处」变成窗口拖动：后台线程跟随光标 SetWindowPos，松开左键结束。
-
-        原先的 ReleaseCapture + PostMessageW(WM_NCLBUTTONDOWN, HTCAPTION) 让系统接管拖动，
-        在本机（Win10 + WebView2）上进不了系统移动循环，表现为完全拖不动；
-        改为主动轮询光标位置移动窗口，行为与系统拖动一致（松手即停，moved 事件照常落盘）。
-        """
-        import ctypes
-        from ctypes import wintypes
-        h = self._hwnd()
-        if not h:
-            return False
-        u = ctypes.windll.user32
-        with _DRAG_LOCK:
-            if _DRAG_ACTIVE["on"]:
-                return True  # 上一次还没松手，别起第二个线程
-            _DRAG_ACTIVE["on"] = True
-        u.ReleaseCapture()
-
-        def _run():
-            try:
-                pt0 = wintypes.POINT()
-                u.GetCursorPos(ctypes.byref(pt0))
-                rc = wintypes.RECT()
-                u.GetWindowRect(h, ctypes.byref(rc))
-                x0, y0 = rc.left, rc.top
-                swp = 0x0001 | 0x0004 | 0x0010  # NOSIZE | NOZORDER | NOACTIVATE
-                deadline = time.time() + 600    # 兜底：哪怕按键状态丢了也不超 10 分钟
-                while time.time() < deadline:
-                    if not (u.GetAsyncKeyState(0x01) & 0x8000):  # VK_LBUTTON 松开即结束
-                        break
-                    pt = wintypes.POINT()
-                    u.GetCursorPos(ctypes.byref(pt))
-                    u.SetWindowPos(h, 0,
-                                   x0 + pt.x - pt0.x, y0 + pt.y - pt0.y,
-                                   0, 0, swp)
-                    time.sleep(0.008)
-            except Exception:
-                pass
-            finally:
-                with _DRAG_LOCK:
-                    _DRAG_ACTIVE["on"] = False
-
-        threading.Thread(target=_run, daemon=True).start()
-        return True
-
-    def open_manager(self):
-        """打开收藏管理窗口（老网格界面：分类/改名/添加/删除/排序等都在那里）。"""
-        return open_manager_window()
 
     def minimize(self):
         import ctypes
-        h = self._hwnd()
+        h = _main_hwnd()
         if h:
             ctypes.windll.user32.ShowWindow(h, 6)  # SW_MINIMIZE
 
@@ -987,7 +838,7 @@ class JsApi:
         import ctypes
         from ctypes import wintypes
         u = ctypes.windll.user32
-        h = self._hwnd()
+        h = _main_hwnd()
         if not h:
             return self._max
         if self._max and self._prev:
@@ -1116,16 +967,9 @@ def toggle_window():
 
 
 def notify_window_shown(win):
-    """窗口被呼出后通知前端就绪。
-
-    「聚焦」界面（/spotlight）用 __spotlight.open() 直接把面板打开；
-    老网格界面（/）用 __bathubOnShow() 聚焦搜索框。
-    """
+    """窗口被呼出后通知前端：搜索框就绪，用户可直接打字搜索。"""
     try:
-        win.evaluate_js(
-            "(window.__spotlight && window.__spotlight.open)"
-            " ? window.__spotlight.open()"
-            " : (window.__bathubOnShow && window.__bathubOnShow())")
+        win.evaluate_js("window.__bathubOnShow && window.__bathubOnShow()")
     except Exception:
         pass
 
@@ -1322,14 +1166,13 @@ def main():
     if existing is not None:
         if WEBVIEW_AVAILABLE and _foreground_window():
             return
-        open_window(f"http://127.0.0.1:{existing}/spotlight?inapp=1")
+        open_window(f"http://127.0.0.1:{existing}/")
         return
 
     srv, port = _bind_server()
     if srv is None:
         return  # 端口全被占，放弃
-    # 主窗口直接加载「聚焦」界面（老网格界面仍保留在 / 上，供回归测试与回退）
-    url = f"http://127.0.0.1:{port}/spotlight?inapp=1"
+    url = f"http://127.0.0.1:{port}/"
     threading.Thread(target=srv.serve_forever, daemon=True).start()
 
     if WEBVIEW_AVAILABLE:
@@ -1342,46 +1185,11 @@ def main():
         _run_browser_fallback(url)
 
 
-MANAGER_TITLE = "Thunder·HUB 收藏管理"
-_MANAGER = {"win": None, "url": None}
-
-
-def open_manager_window():
-    """管理窗口：加载老网格界面（分类 / 改名 / 添加 / 删除 / 排序 / 设置）。"""
-    url = _MANAGER.get("url")
-    if not url:
-        return False
-    win = _MANAGER.get("win")
-    if win is not None:
-        try:
-            win.show()
-            win.restore()
-            return True
-        except Exception:
-            _MANAGER["win"] = None
-    try:
-        api = JsApi(MANAGER_TITLE)
-        w = webview.create_window(
-            MANAGER_TITLE, url,
-            width=1080, height=760, min_size=(760, 480), js_api=api)
-        api._win = w
-        _MANAGER["win"] = w
-        try:
-            w.events.loaded += lambda: round_window_corners(_hwnd_by_title(MANAGER_TITLE))
-        except Exception:
-            pass
-        return True
-    except Exception:
-        return False
-
-
 def _run_webview(url):
     settings = load_settings()
     win_state = settings.get("win") or {}
     initial = sanitize_win_rect(win_state)   # 尺寸兜底，并丢弃最小化哨兵/屏外坐标
     w, h = initial["w"], initial["h"]
-    # 主窗口现在就是「聚焦」面板本身，尺寸收在启动器该有的范围内
-    w, h = max(680, min(w, 880)), max(520, min(h, 680))
     api = JsApi()
     win = webview.create_window(
         WIN_TITLE, url,
@@ -1391,11 +1199,6 @@ def _run_webview(url):
         hidden=bool(settings.get("start_hidden")),
     )
     api._win = win
-    _MANAGER["url"] = url.replace("/spotlight?inapp=1", "/")
-    try:
-        win.events.loaded += lambda: round_window_corners(_main_hwnd())
-    except Exception:
-        pass
 
     # 位置在启动后再恢复（create_window 传 x/y 会把窗口挤成细条）；
     # 坐标不合法（最小化哨兵 / 屏幕外 / 显示器已拔掉）时居中到主屏。
@@ -1434,7 +1237,6 @@ def _run_webview(url):
     win.events.resized += lambda w_, h_: (
         _schedule_save(w=w_, h=h_) if (w_ >= 500 and h_ >= 400) else None)
     win.events.moved += lambda x, y: _schedule_save(x=x, y=y)
-    win.events.resized += lambda w_, h_: round_window_corners(_main_hwnd())
 
     # 启动后解析并锁定真正的主窗口句柄
     win.events.loaded += lambda: _main_hwnd()

@@ -26,16 +26,6 @@ A lightweight local launcher for Windows: double-click one `.bat` and a frameles
 | --- | --- |
 | ![Settings](docs/screenshots/settings.png) | ![Tour](docs/screenshots/tour.png) |
 
-### UI experiment: “Spotlight” (Apple / macOS style)
-
-> Standalone experiment — the main UI is untouched. `spotlight/` holds a frosted-glass Spotlight-like interface.
-
-![Spotlight UI](docs/screenshots/spotlight.png)
-
-- **The main window is this UI now**: launch `Thunder Hub.bat`. The old grid UI remains at `http://127.0.0.1:47120/`.
-- Summon with `Alt+D`, type to search; switch category tabs with `Tab` / `Shift+Tab` (or `←` `→`), open with `Enter`, close with `Esc`.
-- Design notes and next steps: [`spotlight/README.md`](spotlight/README.md).
-
 ---
 
 ## Features
@@ -130,7 +120,6 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API and pure functions (59 assertions)
 python tests\test_window_state.py   # window position memory (11 assertions)
 python tests\ui_regression.py       # UI regression (35 assertions)
-python tests\spotlight_ui.py        # Spotlight UI (39 assertions)
 python tests\e2e_acceptance.py      # end-to-end acceptance (172 criteria)
 ```
 

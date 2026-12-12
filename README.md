@@ -26,16 +26,6 @@ Thunder·HUB 就是为这件事做的：**把做好的 bat（以及程序、快�
 | --- | --- |
 | ![设置](docs/screenshots/settings.png) | ![新手引导](docs/screenshots/tour.png) |
 
-### 界面实验：「聚焦」（Apple / macOS 风格）
-
-> 独立实验，**不改动主界面**：`spotlight/` 里另做了一套聚焦界面——中性灰阶 + 单一系统蓝 + Lucide 线性图标，参照 Spotlight / Command+空格 呼出搜索的手感。
-
-![聚焦界面](docs/screenshots/spotlight.png)
-
-- **主窗口现在默认就是这套界面**：双击 `Thunder Hub.bat` 打开的就是聚焦面板（`Alt+D` 呼出/收起）；老网格界面仍保留在 `http://127.0.0.1:47120/`。
-- 呼出即打字搜索；分类 Tab 用 `Tab` / `Shift+Tab`（或 `←` `→`）切换；圆角窗口，按住面板空白处或条目行即可拖动并记住位置；右上角 `×` 或 `Esc` 收起；底栏「管理」在当前浮层内完成分类、改名、添加与删除，不再打开新窗口。
-- 设计落点（毛玻璃、分段控件、亮暗色、减少动态效果）与下一步见 [`spotlight/README.md`](spotlight/README.md)。
-
 ---
 
 ## 功能一览
@@ -129,16 +119,11 @@ python -m playwright install chromium
 python tests\api_acceptance.py      # API 与纯函数层（59 条断言）
 python tests\test_window_state.py   # 窗口位置记忆（11 条）
 python tests\ui_regression.py       # UI 回归（35 条）
-python tests\spotlight_ui.py        # 聚焦界面（56 条）
 python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 ```
 
 测试在临时副本中执行，不会读写你程序目录里的 `launcher-data.json`。
 验收标准、测试报告与真机（真实 WebView2 窗口）验收记录见 [`docs/qa/`](docs/qa/)。
-
-## 维护交接
-
-接手维护/继续开发前先读 [`docs/HANDOVER.md`](docs/HANDOVER.md)：当前架构（新「聚焦」界面 + 老网格界面并存）、窗口/拖拽/圆角实现、测试命令、已知缺口与按 ID 回退方式。
 
 ## License
 
