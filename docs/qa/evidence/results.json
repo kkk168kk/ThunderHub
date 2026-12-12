@@ -1,10 +1,10 @@
 {
-  "generated_at": "2026-12-11T13:21:50",
+  "generated_at": "2026-12-12T13:54:53",
   "command": "python tests/e2e_acceptance.py",
-  "started_at": "2026-12-11 13:19:31",
-  "duration_s": 138.7,
-  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-mybqvik2",
-  "base_url": "http://127.0.0.1:7525/",
+  "started_at": "2026-12-12 13:52:35",
+  "duration_s": 137.3,
+  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-x0syx96i",
+  "base_url": "http://127.0.0.1:13596/",
   "browser": "Chromium headless (Playwright), viewport 1280x800",
   "python": "3.12.5",
   "summary": {
@@ -13,48 +13,50 @@
     "fail": 0,
     "manual": 56
   },
-  "verdict": "PASS",
+  "verdict": "NEEDS_REVISION",
   "repo_before": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
+    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
-    "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
-    "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
-    "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
+    "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
+    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
+    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
     "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
     "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
-    "docs/qa/acceptance-criteria.md": "FFED6D6BB72D5334A889836101B486ACA0C431CCEF0D44876F63CDC9C184F3A1"
+    "docs/qa/acceptance-criteria.md": "193877226EC350389309BB875A217801F9C2B7E679298F4EE04510F607F2E545"
   },
   "repo_after": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "E0C2CF1527C8292176293E24AA2C5BB98AA91F8078F058390FB96B97E02389EA",
-    "README_EN.md": "6868E8544E3FC97674655F3448714C09586BD1647513CF59CAA23EA087271D15",
+    "README.md": "C6C86434E3A9C2137247BC69F46092ED5C548703E9DF47D3BA80F3913884501B",
+    "README_EN.md": "FEF8F3B422D6463C168A8F4D1E3C5FF4F51BE32BF5CAE114ACF821507CA0888B",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
-    "app/app.js": "92C9E6097B63B3D712FE41B8888F76ED3BFEC969595EE6F3A15AE6A18E0EDAE6",
-    "app/index.html": "2099D78323438CF984D3B04C95D130D987F5A05E1E2BB4F3C6736122BEED45DF",
-    "app/style.css": "9D0AB69CCA820A3521AAF22E0381353E39462E0231D875C65DE849FCD3339AE1",
+    "app/app.js": "F2C05AF22C9E637ADCE2600FEDFE1269728D7EE01819D3FEA8DE2E34408B8188",
+    "app/index.html": "81A02EB7F3C1DCF9EB61FB33997FF79FB5F1D965CB04080863E0088F35CD9B27",
+    "app/style.css": "700A3F5AB721DE8A51B0CE9076A295D787C75F1BF876BF2FF167B883AC653798",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
     "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
     "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
-    "docs/qa/acceptance-criteria.md": "FFED6D6BB72D5334A889836101B486ACA0C431CCEF0D44876F63CDC9C184F3A1"
+    "docs/qa/acceptance-criteria.md": "06EC18A6DEE34D18A9F8CA5A71EFCF5B5D978FFF25FCD052F2233C6AB00E75E6"
   },
-  "repo_changed": [],
+  "repo_changed": [
+    "docs/qa/acceptance-criteria.md"
+  ],
   "repo_pollution": {
     "before": {
       "data_file": true,
-      "data_hash": "009415492CBA831CB9E858080207D9AF29D6A2CF9C61C254018902E22B847916",
+      "data_hash": "AC68D2655B37888D4EC6641722CA241D2E23817E24217876BFF12C55A1FD24F9",
       "icons_files": 3,
       "icons_hash": "CD4DF35AC92713D05523567E4593AC85A4EBA8787F1D8BFC13CDB7722C9E9504"
     },
     "after": {
       "data_file": true,
-      "data_hash": "009415492CBA831CB9E858080207D9AF29D6A2CF9C61C254018902E22B847916",
+      "data_hash": "AC68D2655B37888D4EC6641722CA241D2E23817E24217876BFF12C55A1FD24F9",
       "icons_files": 3,
       "icons_hash": "CD4DF35AC92713D05523567E4593AC85A4EBA8787F1D8BFC13CDB7722C9E9504"
     }
@@ -64,7 +66,7 @@
     {
       "ac": "AC-001",
       "status": "pass",
-      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.5ms（≤200ms），open=True focus=True",
+      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 417x44；菜单已关闭；同步耗时 1.4ms（≤200ms），open=True focus=True",
       "shot": "docs/qa/evidence/ac001-rename-expanded.png"
     },
     {
@@ -100,13 +102,13 @@
     {
       "ac": "AC-007",
       "status": "pass",
-      "evidence": "点击收起（栏宽 69px，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，输入框 418x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；不再出现 16px 窄条",
+      "evidence": "顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 417x44、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘",
       "shot": "docs/qa/evidence/ac007-collapsed-rename-saved.png"
     },
     {
       "ac": "AC-008",
       "status": "pass",
-      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.6ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput'",
+      "evidence": "点击底部「+ 新建分类」后同步出现命名弹窗（3.4ms ≤200ms），标题「新建分类」，输入框 418x44（≥100px 宽），自动聚焦，'catNameInput'",
       "shot": "docs/qa/evidence/ac008-new-category.png"
     },
     {
@@ -124,7 +126,7 @@
     {
       "ac": "AC-011",
       "status": "pass",
-      "evidence": "连续新建「甲」「乙」均立即出现弹窗并成功；侧边栏顺序 ['全部', '常用', '工作', 'AI 工具', '甲', '乙']，数据文件顺序 ['常用', '工作', 'AI 工具', '甲', '乙']",
+      "evidence": "连续新建「甲」「乙」均立即出现弹窗并成功；胶囊条顺序 ['全部', '工作', 'AI 工具', '甲', '乙']，数据文件顺序 ['常用', '工作', 'AI 工具', '甲', '乙']",
       "shot": ""
     },
     {
@@ -136,7 +138,7 @@
     {
       "ac": "AC-013",
       "status": "pass",
-      "evidence": "输入「展开后新建」Enter 后新分类出现在末尾并展开可见",
+      "evidence": "输入「顶部新建」Enter 后新分类出现在胶囊条末尾",
       "shot": ""
     },
     {
@@ -160,13 +162,13 @@
     {
       "ac": "AC-017",
       "status": "pass",
-      "evidence": "分类菜单 Esc 后右键卡片：菜单恰为 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；「移到分类…」子菜单 ['→ 常用', '→ 工作', '→ AI 工具', '‹ 返回']；「‹ 返回」后恢复 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；再次打开分类菜单仅 3 项 ['重命名分类', '换个颜色', '删除分类']，无任何残留",
+      "evidence": "分类菜单 Esc 后右键卡片：菜单恰为 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；「移到分类…」子菜单 ['→ 工作', '→ AI 工具', '‹ 返回']；「‹ 返回」后恢复 5 项 ['启动', '打开所在位置', '重命名', '移到分类…', '移除']；再次打开分类菜单仅 3 项 ['重命名分类', '换个颜色', '删除分类']，无任何残留",
       "shot": "docs/qa/evidence/ac017-menu-clean.png"
     },
     {
       "ac": "AC-018",
       "status": "pass",
-      "evidence": "右键「全部」「常用」不弹出应用内分类菜单（#menu 保持 hidden、可见项为空），无报错",
+      "evidence": "「常用」不显示在胶囊条；右键「全部」不弹出应用内分类菜单（#menu 保持 hidden、可见项为空），无报错",
       "shot": ""
     },
     {
@@ -232,7 +234,7 @@
     {
       "ac": "AC-029",
       "status": "pass",
-      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [340, 37]}",
+      "evidence": "空状态点击「添加第一个收藏」打开添加弹层：标题/副标题/名称/路径/浏览…/取消/收入启动台齐全；路径框自动聚焦 {'open': True, 'title': '添加收藏', 'sub': '任何双击能启动的东西，都可以放进来。', 'name': True, 'browse': '浏览…', 'cancel': '取消', 'add': '收入启动台', 'focus': True, 'rect': [341, 37]}",
       "shot": "docs/qa/evidence/ac029-add-modal.png"
     },
     {
@@ -292,7 +294,7 @@
     {
       "ac": "AC-039",
       "status": "pass",
-      "evidence": "选中「全部」添加合法路径：卡片创建成功并归入「常用」，全部/常用计数 4→1，toast '已收入 · probe'",
+      "evidence": "选中「全部」添加合法路径：卡片创建成功，数据归入 default（「常用」落点，界面隐藏），全部计数 4，toast '已收入 · probe'",
       "shot": ""
     },
     {
@@ -376,7 +378,7 @@
     {
       "ac": "AC-053",
       "status": "manual",
-      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['2a2e7f21f3991fe0cdc4fb3ec0c91492.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
+      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['86990ed3c7c62472ac1add15c0f2a82f.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
       "shot": ""
     },
     {
@@ -400,7 +402,7 @@
     {
       "ac": "AC-057",
       "status": "pass",
-      "evidence": "侧边栏顺序 ['全部', '常用', '工作', 'AI 工具']，计数 ['3', '0', '2', '1']；「全部」「常用」无删除按钮，自定义分类有 ×",
+      "evidence": "胶囊条顺序 ['全部', '工作', 'AI 工具']，计数 ['3', '2', '1']；「全部」无删除按钮，自定义分类有 ×（「常用」仅作数据落点不显示）",
       "shot": ""
     },
     {
@@ -412,13 +414,13 @@
     {
       "ac": "AC-059",
       "status": "pass",
-      "evidence": "计数初始 {'全部': '3', '常用': '0', '工作': '2', 'AI 工具': '1'}；移动「示例网址」到工作后实时更新为 {'全部': '3', '常用': '0', '工作': '3', 'AI 工具': '0'}",
+      "evidence": "计数初始 {'全部': '3', '工作': '2', 'AI 工具': '1'}；移动「示例网址」到工作后实时更新为 {'全部': '3', '工作': '3', 'AI 工具': '0'}",
       "shot": ""
     },
     {
       "ac": "AC-060",
       "status": "pass",
-      "evidence": "× 删除：确认框标题/正文正确；取消不动数据；确认后分类消失、卡片移入常用、自动切到常用、toast「已删除分类，卡片移到「常用」」、已落盘并刷新后保持",
+      "evidence": "× 删除：确认框标题/正文正确；取消不动数据；确认后分类消失、卡片归入「全部」（数据落点 default）、自动切到「全部」、toast「已删除分类，卡片归入「全部」」、已落盘并刷新后保持",
       "shot": ""
     },
     {
@@ -436,55 +438,55 @@
     {
       "ac": "AC-063",
       "status": "pass",
-      "evidence": "右键分类→删除分类→确认：确认文案与 × 路径一致，卡片移入常用、toast、持久化",
+      "evidence": "右键分类→删除分类→确认：确认文案与 × 路径一致，卡片归入「全部」（数据落点 default）、toast、持久化",
       "shot": ""
     },
     {
       "ac": "AC-064",
       "status": "pass",
-      "evidence": "拖动「AI 工具」到「工作」上半区释放：数据顺序 ['常用', 'AI 工具', '工作']，刷新后侧边栏 ['全部', '常用', 'AI 工具', '工作']；「全部」「常用」位置固定",
+      "evidence": "拖动「AI 工具」到「工作」左半区释放：数据顺序 ['常用', 'AI 工具', '工作']，刷新后胶囊条 ['全部', 'AI 工具', '工作']；「全部」位置固定，「常用」仅作数据落点不显示",
       "shot": ""
     },
     {
       "ac": "AC-065",
       "status": "pass",
-      "evidence": "拖动卡片「示例网址」到侧边栏「工作」：归类成功、toast「「示例网址」已移到 · 工作」、两侧计数更新、刷新后仍在工作",
+      "evidence": "拖动卡片「示例网址」到胶囊条「工作」：归类成功、toast「「示例网址」已移到 · 工作」、两侧计数更新、刷新后仍在工作",
       "shot": ""
     },
     {
       "ac": "AC-066",
       "status": "pass",
-      "evidence": "收起后宽度 66px、文字/计数/删除隐藏、localStorage bathub.sidebar=1；刷新后仍收起；再点恢复 212px",
+      "evidence": "无侧边栏，分类为顶部胶囊条（圆角 999px、位于网格上方）；选中「工作」后 localStorage bathub.cat=c1，刷新后选中态保持",
       "shot": ""
     },
     {
       "ac": "AC-067",
       "status": "pass",
-      "evidence": "收起态点击分类图标可筛选（active=工作，网格 2 项），按钮 title 提供分类名 tooltip",
+      "evidence": "点击分类胶囊可筛选（active=工作，网格 2 项），按钮 title 提供分类名 tooltip",
       "shot": ""
     },
     {
       "ac": "AC-068",
       "status": "pass",
-      "evidence": "收起态右键分类图标：菜单三项正常；「换个颜色」生效（rgb(210, 64, 30)，展开后可见）；「删除分类」弹出二次确认",
+      "evidence": "右键分类胶囊：菜单三项正常；「换个颜色」生效（rgb(210, 64, 30)）；「删除分类」弹出二次确认",
       "shot": ""
     },
     {
       "ac": "AC-069",
       "status": "pass",
-      "evidence": "40+ 字符分类名：.lbl 截断（scrollWidth 537 > clientWidth 102，text-overflow=ellipsis），title 为全名，无横向滚动（sidebar 214/214）",
+      "evidence": "40+ 字符分类名：胶囊 .lbl 截断（scrollWidth 516 > clientWidth 140，text-overflow=ellipsis），title 为全名，胶囊宽 219px 不撑破、分类条可横向滚动（overflow-x=auto）",
       "shot": "docs/qa/evidence/ac069-long-name.png"
     },
     {
       "ac": "AC-070",
       "status": "pass",
-      "evidence": "选中空分类「常用」：显示占位卡片 '「常用」还空着把卡片拖进左侧分类，或右键卡片选「移到分类」'，不显示全屏空状态主图",
+      "evidence": "选中新创建的空分类：显示占位卡片 '「空分类」还空着把卡片拖到上方分类胶囊，或右键卡片选「移到分类」'，不显示全屏空状态主图",
       "shot": ""
     },
     {
       "ac": "AC-071",
       "status": "pass",
-      "evidence": "删除全部自定义分类后仅剩「全部」「常用」；点「新建分类」仍出现输入框并成功创建「复活分类」",
+      "evidence": "删除全部自定义分类后仅剩「全部」（「常用」仅作数据落点不显示）；点「新建分类」仍出现输入框并成功创建「复活分类」",
       "shot": ""
     },
     {
@@ -544,7 +546,7 @@
     {
       "ac": "AC-081",
       "status": "pass",
-      "evidence": "双击路径/图标/类型标签均不进入改名；双击卡片非名称空白处也不误触发改名（该区域元素 {'x': 1246, 'y': 200, 'tag': 'DIV', 'cls': 'tile'}）；点击行为仍按 AC-074 启动（/api/launch 已收到 8 次请求）",
+      "evidence": "双击路径/图标/类型标签均不进入改名；双击卡片非名称空白处也不误触发改名（该区域元素 {'x': 1246, 'y': 255, 'tag': 'DIV', 'cls': 'grid'}）；点击行为仍按 AC-074 启动（/api/launch 已收到 6 次请求）",
       "shot": ""
     },
     {
@@ -568,7 +570,7 @@
     {
       "ac": "AC-085",
       "status": "pass",
-      "evidence": "移到分类子菜单 ['→ 常用', '→ 工作', '→ AI 工具', '‹ 返回']；选择「工作」后卡片归类成功、toast、计数更新；「‹ 返回」恢复五项主菜单无残留",
+      "evidence": "移到分类子菜单 ['→ 工作', '→ AI 工具', '‹ 返回']；选择「工作」后卡片归类成功、toast、计数更新；「‹ 返回」恢复五项主菜单无残留",
       "shot": ""
     },
     {
@@ -586,7 +588,7 @@
     {
       "ac": "AC-088",
       "status": "pass",
-      "evidence": "同 AC-065 实测：拖动卡片到侧边栏分类归类成功、toast、计数、持久化均通过",
+      "evidence": "同 AC-065 实测：拖动卡片到胶囊条分类归类成功、toast、计数、持久化均通过",
       "shot": ""
     },
     {
@@ -604,13 +606,13 @@
     {
       "ac": "AC-091",
       "status": "pass",
-      "evidence": "中文/英文/路径片段均可命中；无结果时不显示任何卡片、不显示空状态主图（[('探针', ['探针脚本']), ('windows', ['Windows 文件夹']), ('WINDOWS', ['Windows 文件夹']), ('c:\\\\windows', ['Windows 文件夹']), ('example.com', ['示例网址']), ('不存在xyz', [])]），侧边栏计数保持 {'全部': '3', '常用': '0', '工作': '2', 'AI 工具': '1'}",
+      "evidence": "中文/英文/路径片段均可命中；无结果时不显示任何卡片、不显示空状态主图（[('探针', ['探针脚本']), ('windows', ['Windows 文件夹']), ('WINDOWS', ['Windows 文件夹']), ('c:\\\\windows', ['Windows 文件夹']), ('example.com', ['示例网址']), ('不存在xyz', [])]），胶囊条计数保持 {'全部': '3', '工作': '2', 'AI 工具': '1'}",
       "shot": ""
     },
     {
       "ac": "AC-092",
       "status": "pass",
-      "evidence": "不存在关键词：网格无卡片、无空状态主图、侧边栏计数不变 {'全部': '3', '常用': '0', '工作': '2', 'AI 工具': '1'}",
+      "evidence": "不存在关键词：网格无卡片、无空状态主图、胶囊条计数不变 {'全部': '3', '工作': '2', 'AI 工具': '1'}",
       "shot": ""
     },
     {
@@ -790,7 +792,7 @@
     {
       "ac": "AC-122",
       "status": "pass",
-      "evidence": "设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=True（与开始菜单 ThunderHub.lnk 存在性 True 一致）",
+      "evidence": "设置开关回显：start_hidden=True、hotkey=False、close_action=True、autostart=False（与开始菜单 ThunderHub.lnk 存在性 False 一致）",
       "shot": ""
     },
     {
@@ -826,7 +828,7 @@
     {
       "ac": "AC-128",
       "status": "pass",
-      "evidence": "设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': True, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist）",
+      "evidence": "设置面板修改（启动只驻留托盘=开、全局热键=关、关闭即退出=开、语言=EN）后重启 server：settings={'start_hidden': True, 'hotkey': False, 'hotkey_combo': 'alt+d', 'close_action': 'quit', 'lang': 'en', 'onboarded': True} 保持；重开设置面板开关回显 {'startHidden': True, 'hotkey': False, 'quit': True, 'autostart': False, 'chip': 'Alt + D'}、语言 {'lang': 'en', 'btn': 'EN'}、自动启动与实际 Start Menu 项一致；autostart 属系统项未在本测试中切换（列入 manual-checklist）",
       "shot": ""
     },
     {
@@ -868,7 +870,7 @@
     {
       "ac": "AC-135",
       "status": "pass",
-      "evidence": "数据层自动化（文件对话框用测试桩）：导入缺少 default 的备份后自动补 id=default、name=常用 分类，界面可正常使用，卡片归类正确；原生对话框列入 manual-checklist",
+      "evidence": "数据层自动化（文件对话框用测试桩）：导入缺少 default 的备份后自动补 id=default、name=常用 分类（仅作数据落点，胶囊条不显示），界面可正常使用，卡片归类正确；原生对话框列入 manual-checklist",
       "shot": ""
     },
     {
@@ -892,13 +894,13 @@
     {
       "ac": "AC-139",
       "status": "pass",
-      "evidence": "英文界面：搜索占位 Search…、分类菜单/设置/添加/打赏/引导全部英文，设置与添加弹层无中文残留；「移到分类…」子菜单 ['→ General', '→ 工作', '→ AI 工具', '‹ Back']（默认分类应为 General，自定义中文名保持不翻译）",
+      "evidence": "英文界面：搜索占位 Search…、分类菜单/设置/添加/打赏/引导全部英文，设置与添加弹层无中文残留；「移到分类…」子菜单 ['→ 工作', '→ AI 工具', '‹ Back']（default 已隐藏不再列出，自定义中文名保持不翻译）",
       "shot": "docs/qa/evidence/ac139-english-movecat.png"
     },
     {
       "ac": "AC-140",
       "status": "pass",
-      "evidence": "英文界面下「全部」=All、「常用」=General，自定义分类「工作」「AI 工具」保持原样",
+      "evidence": "英文界面下「全部」=All、「常用」（General）不再显示，自定义分类「工作」「AI 工具」保持原样",
       "shot": ""
     },
     {
@@ -940,13 +942,13 @@
     {
       "ac": "AC-147",
       "status": "pass",
-      "evidence": "第 2 步：标题「先装东西进来」，高亮覆盖网格区域 [208, 42, 1080, 766]，出现「上一步」，文案提及拖拽/按 A",
+      "evidence": "第 2 步：标题「先装东西进来」，高亮覆盖网格区域 [-8, 97, 1296, 711]，出现「上一步」，文案提及拖拽/按 A",
       "shot": ""
     },
     {
       "ac": "AC-148",
       "status": "pass",
-      "evidence": "第 3 步：标题「分好类，不乱」，高亮覆盖侧边栏区域（hole [6, 42, 289, 766] ⊇ sidebar [0, 50, 216, 750]；左/上边距受视口钳制）",
+      "evidence": "第 3 步：标题「分好类，不乱」，高亮覆盖顶部胶囊条区域（hole [-8, 46, 1296, 114] ⊇ catbar [0, 50, 1280, 55]；左/上边距受视口钳制）",
       "shot": ""
     },
     {
@@ -1078,7 +1080,7 @@
     {
       "ac": "AC-170",
       "status": "manual",
-      "evidence": "无法自动验证「窗口尺寸/位置」恢复（需真实无边框窗口）；已自动验证：完成分类改名/换色/排序、卡片改名/归类/排序、语言切换、设置、侧边栏收起后重启 server 进程，全部数据与界面状态保持（cats=[('常用', ''), ('AI 工具', ''), ('工作区', '#d2401e')] items=[('Windows 文件夹', 'c1'), ('示例网址', 'c1'), ('探针A', 'c1')] lang=en start_hidden=True collapsed=True）",
+      "evidence": "无法自动验证「窗口尺寸/位置」恢复（需真实无边框窗口）；已自动验证：完成分类改名/换色/排序、卡片改名/归类/排序、语言切换、设置后重启 server 进程，全部数据与胶囊条界面状态保持（cats=[('常用', ''), ('AI 工具', ''), ('工作区', '#d2401e')] items=[('Windows 文件夹', 'c1'), ('示例网址', 'c1'), ('探针A', 'c1')] lang=en start_hidden=True pill=999px）",
       "shot": ""
     },
     {

@@ -13,7 +13,7 @@
   const fPath = $("#fPath");
   const detectLine = $("#detectLine");
   const modalError = $("#modalError");
-  const sidebar = $("#sidebar");
+  const catbar = $("#catbar");
   const catList = $("#catList");
   const dropVeil = $("#dropVeil");
 
@@ -62,7 +62,7 @@
       drop_h2: "松手，收入启动台",
       drop_p: "bat、exe、快捷方式、文件夹——拖进来就能点着开",
       ghost_t: "「{cat}」还空着",
-      ghost_d: "把卡片拖进左侧分类，或右键卡片选「移到分类」",
+      ghost_d: "把卡片拖到上方分类胶囊，或右键卡片选「移到分类」",
       kind_app: "程序", kind_script: "脚本", kind_shortcut: "快捷方式",
       kind_folder: "文件夹", kind_link: "链接", kind_file: "文件",
       min_tip: "最小化", max_tip: "最大化 / 还原", close_tip: "收进系统托盘",
@@ -72,7 +72,7 @@
       toast_added: "已收入 · ", toast_added_n: "已收入 {n} 项收藏",
       toast_removed: "已移除 · ", toast_renamed: "已改名 · ",
       toast_cat_renamed: "分类已改名 · ", toast_cat_created: "已新建分类 · ",
-      toast_cat_deleted: "已删除分类，卡片移到「常用」",
+      toast_cat_deleted: "已删除分类，卡片归入「全部」",
       toast_moved: "「{name}」已移到 · {cat}",
       toast_nopath: "取不到文件路径，请按 Alt+A 手动添加",
       toast_autostart_on: "已加入开机自启动",
@@ -91,7 +91,7 @@
       tour_add_t: "先装东西进来",
       tour_add_d: "直接把文件拖进窗口，或按 Alt+A 键手动添加。程序图标会自动识别，名字双击就能改。",
       tour_cat_t: "分好类，不乱",
-      tour_cat_d: "左边是分类栏：新建分类、把卡片拖上去归类，点一下就只看这一类。东西再多也井井有条。",
+      tour_cat_d: "顶部是分类胶囊条：新建分类、把卡片拖上去归类，点一下就只看这一类。东西再多也井井有条。",
       tour_hotkey_t: "随时呼出",
       tour_hotkey_d: "在任何界面按 {hotkey} 就能呼出 / 隐藏这个窗口。用完它会安静待在系统托盘里。",
       tour_next: "下一步", tour_prev: "上一步", tour_skip: "跳过", tour_done: "开用！",
@@ -100,7 +100,7 @@
       cfm_remove_t: "移除「{name}」？",
       cfm_remove_d: "只是从启动台移除，不会删除电脑里的原文件。",
       cfm_cat_t: "删除分类「{name}」？",
-      cfm_cat_d: "分类下的卡片会移到「常用」。",
+      cfm_cat_d: "分类下的卡片会归入「全部」，不会丢失。",
       cfm_ok: "删除",
       cat_menu_rename: "重命名分类",
       cat_menu_del: "删除分类",
@@ -165,7 +165,7 @@
       drop_h2: "Drop to collect",
       drop_p: "bat, exe, shortcuts, folders — drop and launch",
       ghost_t: "'{cat}' is empty",
-      ghost_d: "Drag cards onto a category, or right-click a card for 'Move to category'",
+      ghost_d: "Drag cards onto a category pill above, or right-click a card for 'Move to category'",
       kind_app: "App", kind_script: "Script", kind_shortcut: "Shortcut",
       kind_folder: "Folder", kind_link: "Link", kind_file: "File",
       min_tip: "Minimize", max_tip: "Maximize / Restore",
@@ -176,7 +176,7 @@
       toast_removed: "Removed · ", toast_renamed: "Renamed · ",
       toast_cat_renamed: "Category renamed · ",
       toast_cat_created: "Category created · ",
-      toast_cat_deleted: "Category deleted — cards moved to 'General'",
+      toast_cat_deleted: "Category deleted — cards now under 'All'",
       toast_moved: "'{name}' moved to {cat}",
       toast_nopath: "Can't read file path — press Alt+A to add manually",
       toast_autostart_on: "Startup enabled",
@@ -195,7 +195,7 @@
       tour_add_t: "Fill it up first",
       tour_add_d: "Drag files straight into the window, or press Alt+A to add manually. Icons are detected automatically; double-click a name to rename.",
       tour_cat_t: "Sort it out",
-      tour_cat_d: "The sidebar holds your categories: create one, drag cards onto it, click to focus. Stay tidy no matter how much you collect.",
+      tour_cat_d: "The capsule bar up top holds your categories: create one, drag cards onto it, click to focus. Stay tidy no matter how much you collect.",
       tour_hotkey_t: "Summon anytime",
       tour_hotkey_d: "Press {hotkey} anywhere to show / hide this window. When you're done it waits quietly in the system tray.",
       tour_next: "Next", tour_prev: "Back", tour_skip: "Skip", tour_done: "Let's go!",
@@ -204,7 +204,7 @@
       cfm_remove_t: "Remove '{name}'?",
       cfm_remove_d: "Only removed from the hub — the original file stays on your computer.",
       cfm_cat_t: "Delete category '{name}'?",
-      cfm_cat_d: "Cards in it will move to 'General'.",
+      cfm_cat_d: "Cards in it will show under 'All' — nothing is lost.",
       cfm_ok: "Delete",
       cat_menu_rename: "Rename category",
       cat_menu_del: "Delete category",
@@ -280,7 +280,7 @@
   const catCount = (id) =>
     id === "all" ? items.length : items.filter((i) => i.cat === id).length;
 
-  /* ---------- 侧边栏 ---------- */
+  /* ---------- 顶部胶囊分类条 ---------- */
   const renderCats = () => {
     catList.innerHTML = "";
     const mk = (id, name, icon, isDefault, color) => {
@@ -316,7 +316,7 @@
           const moved = items.filter((i) => i.cat === id);
           moved.forEach((i) => (i.cat = "default"));
           cats = cats.filter((c) => c.id !== id);
-          if (activeCat === id) setActiveCat("default");
+          if (activeCat === id) setActiveCat("all");
           renderAll();
           showToast(t("toast_cat_deleted"));
         });
@@ -324,7 +324,7 @@
       }
 
       b.addEventListener("click", () => setActiveCat(id));
-      // 分类自身可拖拽排序（「全部」「常用」固定）
+      // 分类胶囊自身可拖拽排序（「全部」固定）
       if (!isDefault) {
         b.draggable = true;
         b.addEventListener("dragstart", (e) => {
@@ -339,7 +339,7 @@
             n.classList.remove("cat-dragging", "drop-before", "drop-after"));
         });
       }
-      // 拖卡片到分类上 = 移动分类；拖分类到分类上 = 排序
+      // 拖卡片到分类胶囊上 = 移动分类；拖分类到分类上 = 排序
       b.addEventListener("dragover", (e) => {
         if (dragId) {
           e.preventDefault();
@@ -347,7 +347,7 @@
         } else if (dragCatId && dragCatId !== id && !isDefault) {
           e.preventDefault();
           const r = b.getBoundingClientRect();
-          const before = e.clientY < r.top + r.height / 2;
+          const before = e.clientX < r.left + r.width / 2;
           b.classList.toggle("drop-before", before);
           b.classList.toggle("drop-after", !before);
         }
@@ -359,7 +359,7 @@
         b.classList.remove("drop-target", "drop-before", "drop-after");
         if (dragCatId && dragCatId !== id && !isDefault) {
           const r = b.getBoundingClientRect();
-          const before = e.clientY < r.top + r.height / 2;
+          const before = e.clientX < r.left + r.width / 2;
           const customs = cats.filter((c) => c.id !== "default");
           const from = customs.findIndex((c) => c.id === dragCatId);
           if (from < 0) return;
@@ -382,10 +382,11 @@
     };
 
     catList.appendChild(mk("all", t("all"), ICON_ALL, true));
-    cats.forEach((c) =>
-      catList.appendChild(mk(
-        c.id, c.id === "default" ? t("default_cat") : c.name,
-        ICON_FOLDER, c.id === "default", c.color || "")));
+    // 「常用」（default）只是新卡片的默认落点，不作为分类出现在胶囊条上
+    cats.forEach((c) => {
+      if (c.id === "default") return;
+      catList.appendChild(mk(c.id, c.name, ICON_FOLDER, false, c.color || ""));
+    });
   };
 
   /* 分类图标换色：循环调色板 */
@@ -511,22 +512,8 @@
     if (e.target === catVeil) submitCatDialog();
   });
 
-  /* 新建分类：弹窗形式，收起态先展开侧边栏，创建后新分类可见 */
-  $("#catAddBtn").addEventListener("click", () => {
-    if (sidebar.classList.contains("collapsed")) toggleCollapse();
-    openCatCreate();
-  });
-
-  /* 收起 / 展开 */
-  const toggleCollapse = () => {
-    sidebar.classList.toggle("collapsed");
-    localStorage.setItem("bathub.sidebar",
-      sidebar.classList.contains("collapsed") ? "1" : "0");
-  };
-  $("#collapseBtn").addEventListener("click", toggleCollapse);
-  if (localStorage.getItem("bathub.sidebar") === "1") {
-    sidebar.classList.add("collapsed");
-  }
+  /* 新建分类：顶部胶囊条右侧「＋」，弹窗形式 */
+  $("#catAddBtn").addEventListener("click", openCatCreate);
 
   /* 分类右键菜单：重命名 / 删除 */
   catList.addEventListener("contextmenu", (e) => {
@@ -560,7 +547,7 @@
       await api("/api/cats/delete", { id: cid });
       items.forEach((i) => { if (i.cat === cid) i.cat = "default"; });
       cats = cats.filter((c) => c.id !== cid);
-      if (activeCat === cid) setActiveCat("default");
+      if (activeCat === cid) setActiveCat("all");
       renderAll();
       showToast(t("toast_cat_deleted"));
     });
@@ -865,6 +852,7 @@
       return b;
     };
     cats.forEach((c) => {
+      if (c.id === "default") return;   // 「常用」不进界面，移入目标只有自建分类
       frag.appendChild(mkBtn("→ " + catName(c.id), async () => {
         const id = menuItemId;
         hideMenu();
@@ -1471,7 +1459,7 @@
   const tourSteps = () => [
     { target: null, title: t("tour_welcome_t"), text: t("tour_welcome_d") },
     { target: "#stage", title: t("tour_add_t"), text: t("tour_add_d") },
-    { target: "#sidebar", title: t("tour_cat_t"), text: t("tour_cat_d") },
+    { target: "#catbar", title: t("tour_cat_t"), text: t("tour_cat_d") },
     { target: null, title: t("tour_hotkey_t"),
       text: t("tour_hotkey_d", { hotkey: comboLabel(comboCurrent) }) },
   ];
@@ -1553,7 +1541,8 @@
     const [its, cts] = await Promise.all([api("/api/items"), api("/api/cats")]);
     items = its;
     cats = cts;
-    if (activeCat !== "all" && !cats.some((c) => c.id === activeCat)) {
+    if (activeCat === "default" ||
+        (activeCat !== "all" && !cats.some((c) => c.id === activeCat))) {
       activeCat = "all";
     }
     applyLang();

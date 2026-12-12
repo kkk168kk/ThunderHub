@@ -46,20 +46,13 @@
 </div>
 
 <div class="body-wrap">
-  <aside class="sidebar" id="sidebar">
-    <div class="side-head">
-      <span class="side-title lbl" data-i18n="cats">分类</span>
-      <button class="side-collapse" id="collapseBtn" data-i18n-title="collapsed_tip" title="收起 / 展开">
-        <svg class="ico-collapse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m16 15-3-3 3-3"/></svg>
-        <svg class="ico-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/><path d="m14 9 3 3-3 3"/></svg>
-      </button>
-    </div>
-    <nav class="cat-list" id="catList"></nav>
+  <nav class="catbar" id="catbar" aria-label="分类">
+    <div class="cat-list" id="catList"></div>
     <button class="cat-add" id="catAddBtn">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/><path d="M12 5v14"/></svg>
       <span class="lbl" data-i18n="new_cat">新建分类</span>
     </button>
-  </aside>
+  </nav>
 
   <main id="stage">
   <div class="grid" id="grid"></div>

@@ -8,7 +8,7 @@
 测试在临时目录复制一份 app/ + server.py 后启动本地 HTTP 服务，
 再用 Chromium（Playwright）实测；不会改动项目目录和用户真实数据。
 覆盖 docs/qa/acceptance-criteria.md 中的 P0 专项组（AC-001～AC-020 的可自动化部分）
-以及卡片、搜索、菜单、侧边栏、多语言等回归项。
+以及卡片、搜索、菜单、顶部胶囊分类条、多语言等回归项。
 
 依赖：playwright（python 包）及其 Chromium。
 """
@@ -130,7 +130,12 @@ STATE_JS = """() => {
     focusOnInput: ae === inp,
     activeTag: ae ? ae.tagName : null,
     activeId: ae ? (ae.id || '') : '',
-    sidebarCollapsed: document.querySelector('#sidebar').classList.contains('collapsed'),
+    hasSidebar: !!document.querySelector('#sidebar'),
+    catbarRadius: (() => { const c = document.querySelector('#catList .cat');
+      return c ? getComputedStyle(c).borderRadius : null; })(),
+    catbarAboveGrid: (() => { const b = document.querySelector('#catbar');
+      const g = document.querySelector('#grid');
+      return b && g ? b.getBoundingClientRect().bottom <= g.getBoundingClientRect().top + 1 : null; })(),
     catNames: [...document.querySelectorAll('#catList .cat')].map(b => b.title),
     activeCat: (document.querySelector('#catList .cat.active') || {}).dataset
       ? document.querySelector('#catList .cat.active').dataset.cat : null,
@@ -319,21 +324,20 @@ def test_rename_three_times(page, inst):
     assert "工作3" in st(page)["catNames"]
 
 
-def test_rename_collapsed(page, inst):
+def test_rename_pillbar(page, inst):
+    """原 test_rename_collapsed：侧栏改为顶部胶囊条后，重命名弹窗照常可用。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(40)
+    s = st(page)
+    assert not s["hasSidebar"], "侧边栏应已被顶部胶囊条取代"
+    assert s["catbarRadius"] == "999px", s["catbarRadius"]
     open_rename(page)
     s = st(page)
-    assert s["catModalOpen"] and s["focusOnInput"], "收起态重命名弹窗不可用"
-    assert s["sidebarCollapsed"], "侧边栏不应被强制展开（弹窗方案）"
+    assert s["catModalOpen"] and s["focusOnInput"], "胶囊条上重命名弹窗不可用"
     assert s["inputRect"]["w"] >= 100, s["inputRect"]
     page.keyboard.press("Control+A")
     page.keyboard.type("工作区")
     page.keyboard.press("Enter")
     page.wait_for_timeout(150)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(40)
     assert "工作区" in st(page)["catNames"]
     assert ("c1", "工作区") in cats_on_disk(inst)
 
@@ -401,21 +405,20 @@ def test_new_category_shortcut(page, inst):
     assert any(n == "快捷键分类" for _, n in cats_on_disk(inst))
 
 
-def test_new_category_collapsed(page, inst):
+def test_new_category_pillbar(page, inst):
+    """原 test_new_category_collapsed：从顶部胶囊条的「＋」新建分类。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(40)
+    s = st(page)
+    assert s["catbarAboveGrid"], "胶囊分类条应位于网格上方"
     page.click("#catAddBtn")
     page.wait_for_timeout(60)
     s = st(page)
-    assert s["catModalOpen"], "收起态新建分类弹窗未出现"
-    assert not s["sidebarCollapsed"], "收起态新建分类应先展开侧边栏"
-    page.keyboard.type("展开后新建")
+    assert s["catModalOpen"], "新建分类弹窗未出现"
+    page.keyboard.type("顶部新建")
     page.keyboard.press("Enter")
     page.wait_for_timeout(150)
     s = st(page)
-    assert "展开后新建" in s["catNames"]
-    assert not s["sidebarCollapsed"]
+    assert "顶部新建" in s["catNames"]
 
 
 def test_dblclick_category(page, inst):
@@ -452,7 +455,7 @@ def test_menu_pollution(page, inst):
     page.click('#menu button[data-act="movecat"]')
     page.wait_for_timeout(60)
     s = st(page)
-    assert s["visibleMenu"] == ["→ 常用", "→ 工作", "→ AI 工具", "‹ 返回"], s["visibleMenu"]
+    assert s["visibleMenu"] == ["→ 工作", "→ AI 工具", "‹ 返回"], s["visibleMenu"]
     page.click('#menu button:has-text("‹ 返回")')
     page.wait_for_timeout(60)
     s = st(page)
@@ -465,12 +468,13 @@ def test_menu_pollution(page, inst):
 
 def test_reserved_category_menu(page, inst):
     reset(page, inst)
-    for name in ["全部", "常用"]:
-        page.click('#catList .cat[title="%s"]' % name, button="right")
-        page.wait_for_timeout(60)
-        s = st(page)
-        assert s["menuHidden"], "「%s」不应出现应用内菜单" % name
-        assert s["visibleMenu"] == [], s["visibleMenu"]
+    # 「常用」（default）只是数据落点，不再出现在胶囊条上
+    assert "常用" not in st(page)["catNames"], st(page)["catNames"]
+    page.click('#catList .cat[title="全部"]', button="right")
+    page.wait_for_timeout(60)
+    s = st(page)
+    assert s["menuHidden"], "「全部」不应出现应用内菜单"
+    assert s["visibleMenu"] == [], s["visibleMenu"]
 
 
 def test_typing_isolation(page, inst):
@@ -606,7 +610,7 @@ def test_category_delete(page, inst):
     d = inst.data()
     assert all(c["id"] != "c1" for c in d["cats"])
     assert all(i["cat"] != "c1" for i in d["items"]), d["items"]
-    assert st(page)["toast"] == "已删除分类，卡片移到「常用」"
+    assert st(page)["toast"] == "已删除分类，卡片归入「全部」"
 
 
 def test_recolor(page, inst):
@@ -704,17 +708,23 @@ def test_search_and_keyboard(page, inst):
     assert not st(page)["addModalOpen"]
 
 
-def test_sidebar_collapse_persist(page, inst):
+def test_pillbar_layout(page, inst):
+    """原 test_sidebar_collapse_persist：侧栏移除，分类改为顶部胶囊条。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(60)
-    assert st(page)["sidebarCollapsed"]
+    s = st(page)
+    assert not s["hasSidebar"], "侧边栏应已移除"
+    assert s["catbarAboveGrid"], "胶囊分类条应在网格上方"
+    assert s["catbarRadius"] == "999px", "分类应为胶囊形：%r" % s["catbarRadius"]
+    assert s["catNames"][0] == "全部", s["catNames"]
+    assert "常用" not in s["catNames"], "「常用」不应出现在胶囊条：%r" % s["catNames"]
+    # 激活态胶囊为墨色填充，刷新后选中态保持
+    page.click('#catList .cat[title="工作"]')
+    page.wait_for_timeout(80)
+    bg = page.evaluate("() => getComputedStyle(document.querySelector('#catList .cat.active')).backgroundColor")
+    assert bg == "rgb(27, 23, 18)", bg
     page.reload()
     page.wait_for_selector("#catList .cat")
-    assert st(page)["sidebarCollapsed"], "刷新后收起状态未保持"
-    page.click("#collapseBtn")
-    page.wait_for_timeout(60)
-    assert not st(page)["sidebarCollapsed"]
+    assert st(page)["activeCat"] == "c1", "刷新后选中分类未保持"
 
 
 def test_language_switch(page, inst):
@@ -723,7 +733,7 @@ def test_language_switch(page, inst):
     page.wait_for_timeout(200)
     s = page.evaluate("() => ({lang: document.documentElement.lang, add: document.querySelector('#catAddBtn').textContent.trim(), cats: [...document.querySelectorAll('#catList .cat')].map(b => b.title)})")
     assert s["lang"] == "en" and s["add"] == "New category", s
-    assert s["cats"] == ["All", "General", "工作", "AI 工具"], s["cats"]
+    assert s["cats"] == ["All", "工作", "AI 工具"], s["cats"]
     assert inst.data()["settings"]["lang"] == "en"
     # 英文下的分类弹窗文案
     page.click("#catAddBtn")
@@ -739,7 +749,7 @@ def test_language_switch(page, inst):
 
 
 def test_english_movecat_labels(page, inst):
-    """AC-139/AC-140：英文界面「移到分类…」子菜单里 default 显示 General，自定义名保持原样。"""
+    """AC-139/AC-140：英文界面「移到分类…」子菜单不再列出 default（General 已隐藏），自定义名保持原样。"""
     inst.seed["settings"]["lang"] = "en"
     try:
         reset(page, inst)
@@ -748,7 +758,7 @@ def test_english_movecat_labels(page, inst):
         page.click('#menu button[data-act="movecat"]')
         page.wait_for_timeout(60)
         s = st(page)
-        assert s["visibleMenu"] == ["→ General", "→ 工作", "→ AI 工具", "‹ Back"], s["visibleMenu"]
+        assert s["visibleMenu"] == ["→ 工作", "→ AI 工具", "‹ Back"], s["visibleMenu"]
         page.keyboard.press("Escape")
         page.wait_for_timeout(40)
         # 分类右键菜单同样是英文（不含内置中文残留）
@@ -863,26 +873,26 @@ def test_category_drag_order(page, inst):
     src = page.locator('#catList .cat[title="AI 工具"]')
     dst = page.locator('#catList .cat[title="工作"]')
     box = dst.bounding_box()
-    src.drag_to(dst, target_position={"x": box["width"] / 2, "y": 6})
+    src.drag_to(dst, target_position={"x": 6, "y": box["height"] / 2})
     page.wait_for_timeout(600)
     assert [c["name"] for c in inst.data()["cats"]] == ["常用", "AI 工具", "工作"], \
         [c["name"] for c in inst.data()["cats"]]
     page.reload()
     page.wait_for_selector("#catList .cat")
-    assert st(page)["catNames"] == ["全部", "常用", "AI 工具", "工作"], st(page)["catNames"]
+    assert st(page)["catNames"] == ["全部", "AI 工具", "工作"], st(page)["catNames"]
 
 
 def test_card_drag_to_category(page, inst):
     reset(page, inst)
     page.locator('#grid .tile[data-id="i3"]').drag_to(
-        page.locator('#catList .cat[title="常用"]'))
+        page.locator('#catList .cat[title="工作"]'))
     page.wait_for_timeout(600)
     cats = {i["id"]: i["cat"] for i in inst.data()["items"]}
-    assert cats["i3"] == "default", cats
-    assert st(page)["toast"] == "「示例网址」已移到 · 常用", st(page)["toast"]
+    assert cats["i3"] == "c1", cats
+    assert st(page)["toast"] == "「示例网址」已移到 · 工作", st(page)["toast"]
     page.reload()
     page.wait_for_selector("#catList .cat")
-    page.click('#catList .cat[title="常用"]')
+    page.click('#catList .cat[title="工作"]')
     page.wait_for_timeout(100)
     assert "示例网址" in st(page)["tileNames"], st(page)["tileNames"]
 
@@ -890,8 +900,14 @@ def test_card_drag_to_category(page, inst):
 def test_counts_and_ghost(page, inst):
     reset(page, inst)
     counts = page.evaluate("() => [...document.querySelectorAll('#catList .cat')].map(b => [b.title, b.querySelector('.num').textContent])")
-    assert counts == [["全部", "3"], ["常用", "0"], ["工作", "2"], ["AI 工具", "1"]], counts
-    page.click('#catList .cat[title="常用"]')
+    assert counts == [["全部", "3"], ["工作", "2"], ["AI 工具", "1"]], counts
+    # 新建的空分类应显示空态占位
+    page.click("#catAddBtn")
+    page.wait_for_timeout(40)
+    page.keyboard.type("空分类")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(200)
+    page.click('#catList .cat[title="空分类"]')
     page.wait_for_timeout(100)
     ghost = page.evaluate("() => { const g = document.querySelector('.tile-ghost'); return g ? g.textContent : null; }")
     assert ghost and "还空着" in ghost, ghost
@@ -906,11 +922,11 @@ TESTS = [
     test_rename_empty_name,
     test_rename_failure_error,
     test_rename_three_times,
-    test_rename_collapsed,
+    test_rename_pillbar,
     test_new_category,
     test_new_category_empty_and_repeat,
     test_new_category_shortcut,
-    test_new_category_collapsed,
+    test_new_category_pillbar,
     test_dblclick_category,
     test_menu_pollution,
     test_reserved_category_menu,
@@ -922,7 +938,7 @@ TESTS = [
     test_category_delete,
     test_recolor,
     test_search_and_keyboard,
-    test_sidebar_collapse_persist,
+    test_pillbar_layout,
     test_language_switch,
     test_english_movecat_labels,
     test_dblclick_rename_no_launch,

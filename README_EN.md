@@ -32,7 +32,7 @@ A lightweight local launcher for Windows: double-click one `.bat` and a frameles
 
 - **Effortless collecting**: click to add / system file picker / **just drag files, shortcuts and folders into the window** (they land in the selected category)
 - **Real icons**: automatically extracts icons from exe files and shortcuts
-- **Category sidebar**: create / rename / delete / drag to reorder / right-click to recolor, drag cards onto a category to file them, collapsible to an icon rail
+- **Category pill bar**: a row of pills on top, click to switch; create / rename / delete / drag to reorder / right-click to recolor, drag cards onto a pill to file them
 - **Card management**: click to launch, double-click a name to rename inline, right-click menu (open location / move to category / remove), drag to reorder
 - **System tray**: closing the window only hides it to the tray; right-click the tray icon to reopen or quit for real
 - **Global hotkey**: `Alt+D` by default to show/hide, **any custom combo supported** (press-to-record)
@@ -68,10 +68,9 @@ On first run it auto-installs dependencies (`pywebview` / `pystray` / `pillow`);
 | Rename | Double-click a card name / a category name |
 | More actions | Right-click a card (open location, move to category, remove) |
 | Reorder cards | Drag cards |
-| Reorder categories | Drag categories in the sidebar |
-| File a card | Drag it onto a sidebar category |
+| Reorder categories | Drag the pills on top |
+| File a card | Drag it onto a category pill |
 | Show / hide | `Alt + D` (customizable in settings) |
-| Collapse sidebar | Button at the sidebar's top right |
 
 ## Settings
 

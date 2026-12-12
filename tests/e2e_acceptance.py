@@ -298,8 +298,11 @@ def reset(page, inst, data=None, local=None):
 
 def sidebar_state(page):
     return page.evaluate("""() => ({
-        collapsed: document.querySelector('#sidebar').classList.contains('collapsed'),
-        width: Math.round(document.querySelector('#sidebar').getBoundingClientRect().width),
+        hasSidebar: !!document.querySelector('#sidebar'),
+        pillRadius: (() => { const c = document.querySelector('#catList .cat');
+            return c ? getComputedStyle(c).borderRadius : null; })(),
+        catbarBottom: Math.round(document.querySelector('#catbar').getBoundingClientRect().bottom),
+        gridTop: Math.round(document.querySelector('#grid').getBoundingClientRect().top),
         cats: [...document.querySelectorAll('#catList .cat')].map(b => ({
             id: b.dataset.cat,
             title: b.title,
@@ -570,7 +573,7 @@ def t_ac004_outside_save_esc_cancel(page, inst, R):
     # 后续可继续操作
     page.click('#catList .cat[title="工作A"]')
     page.wait_for_timeout(80)
-    after_ok = sidebar_state(page)["cats"][2]["active"] is True
+    after_ok = sidebar_state(page)["cats"][1]["active"] is True
     shot = R.shot(page, "ac004-outside-esc")
     ok = step1 and step2 and after_ok
     R.check("AC-004", ok,
@@ -649,40 +652,35 @@ def t_ac006_three_renames(page, inst, R):
 
 
 @test(["AC-007"])
-def t_ac007_collapsed_rename(page, inst, R):
+def t_ac007_pillbar_rename(page, inst, R):
+    """侧栏改顶部胶囊条后：重命名弹窗在胶囊条上照常可用（原收起态重命名场景）。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(120)
     s = sidebar_state(page)
-    if not s["collapsed"]:
-        raise AssertionError("侧边栏未进入收起态")
+    if s["hasSidebar"]:
+        raise AssertionError("侧边栏应已被顶部胶囊条取代")
     open_cat_rename(page, "工作")
     m = cat_modal_state(page)
     shot = R.shot(page, "ac007-collapsed-rename")
     ok = (m["open"] and m["focused"] and m["value"] == "工作"
           and m["rect"]["w"] >= 60 and m["rect"]["h"] >= 20)
     if not ok:
-        R.fail("AC-007", "收起态重命名界面不可用：open=%s focus=%s value=%r rect=%r"
+        R.fail("AC-007", "胶囊条重命名界面不可用：open=%s focus=%s value=%r rect=%r"
                % (m["open"], m["focused"], m["value"], m["rect"]))
-        raise AssertionError("collapsed rename modal bad")
+        raise AssertionError("pillbar rename modal bad")
     page.keyboard.press("Control+A")
     page.keyboard.type("工作区")
     page.keyboard.press("Enter")
     page.wait_for_timeout(200)
     disk = [c["name"] for c in inst.data()["cats"]]
-    page.click("#collapseBtn")
-    page.wait_for_timeout(100)
-    expanded = sidebar_state(page)
-    names = [c["title"] for c in expanded["cats"]]
-    if "工作区" not in names or "工作区" not in disk or expanded["collapsed"]:
-        R.fail("AC-007", "保存/展开后名称不符：names=%r disk=%r collapsed=%s"
-               % (names, disk, expanded["collapsed"]))
-        raise AssertionError("collapsed rename save failed")
+    names = [c["title"] for c in sidebar_state(page)["cats"]]
+    if "工作区" not in names or "工作区" not in disk:
+        R.fail("AC-007", "保存后名称不符：names=%r disk=%r" % (names, disk))
+        raise AssertionError("pillbar rename save failed")
     shot2 = R.shot(page, "ac007-collapsed-rename-saved")
     R.ok("AC-007",
-         "点击收起（栏宽 %dpx，全部文字隐藏）后右键「工作」→重命名分类：弹出命名弹窗，"
-         "输入框 %dx%d、预填「工作」并聚焦；输入「工作区」Enter 保存成功；展开后显示「工作区」且已落盘；"
-         "不再出现 16px 窄条" % (s["width"], m["rect"]["w"], m["rect"]["h"]), shot2)
+         "顶部胶囊条（圆角 %s）上右键「工作」→重命名分类：弹出命名弹窗，"
+         "输入框 %dx%d、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘"
+         % (s["pillRadius"], m["rect"]["w"], m["rect"]["h"]), shot2)
     R.shots.append(shot) if shot else None
 
 
@@ -795,9 +793,9 @@ def t_ac011_two_creates(page, inst, R):
     s = sidebar_state(page)
     names = [c["title"] for c in s["cats"]]
     disk = [c["name"] for c in inst.data()["cats"]]
-    ok = names == ["全部", "常用", "工作", "AI 工具", "甲", "乙"] and disk == ["常用", "工作", "AI 工具", "甲", "乙"]
+    ok = names == ["全部", "工作", "AI 工具", "甲", "乙"] and disk == ["常用", "工作", "AI 工具", "甲", "乙"]
     R.check("AC-011", ok,
-            "连续新建「甲」「乙」均立即出现弹窗并成功；侧边栏顺序 %r，数据文件顺序 %r" % (names, disk),
+            "连续新建「甲」「乙」均立即出现弹窗并成功；胶囊条顺序 %r，数据文件顺序 %r" % (names, disk),
             fail_ev="顺序/创建失败：names=%r disk=%r" % (names, disk))
     page.keyboard.press("Escape")
 
@@ -824,27 +822,24 @@ def t_ac012_alt_n(page, inst, R):
 
 
 @test(["AC-013"])
-def t_ac013_collapsed_add(page, inst, R):
+def t_ac013_pillbar_add(page, inst, R):
+    """原收起态新建场景：顶部胶囊条右侧「＋」新建分类。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(100)
-    if not sidebar_state(page)["collapsed"]:
-        raise AssertionError("未收起")
     page.click("#catAddBtn")
     page.wait_for_timeout(100)
     m = cat_modal_state(page)
     s = sidebar_state(page)
-    ok = m["open"] and m["focused"] and not s["collapsed"]
+    ok = m["open"] and m["focused"] and not s["hasSidebar"]
     R.check("AC-013", ok,
-            "收起态（%dpx）点击底部「+」：侧边栏自动展开为 %dpx，并出现命名弹窗且聚焦"
-            % (62, s["width"]), fail_ev="收起态新建不符：%r collapsed=%s" % (m, s["collapsed"]))
+            "胶囊条（无侧边栏）点击「＋」：出现命名弹窗且聚焦",
+            fail_ev="胶囊条新建不符：%r hasSidebar=%s" % (m, s["hasSidebar"]))
     if ok:
-        page.keyboard.type("展开后新建")
+        page.keyboard.type("顶部新建")
         page.keyboard.press("Enter")
         page.wait_for_timeout(200)
         names = [c["title"] for c in sidebar_state(page)["cats"]]
-        R.check("AC-013", names[-1] == "展开后新建",
-                "输入「展开后新建」Enter 后新分类出现在末尾并展开可见",
+        R.check("AC-013", names[-1] == "顶部新建",
+                "输入「顶部新建」Enter 后新分类出现在胶囊条末尾",
                 fail_ev="创建后名称未出现：%r" % names)
 
 
@@ -939,7 +934,7 @@ def t_ac017_menu_pollution(page, inst, R):
     m4 = visible_menu(page)
     expected = ["启动", "打开所在位置", "重命名", "移到分类…", "移除"]
     ok = (m1 == expected and m3 == expected and m4 == ["重命名分类", "换个颜色", "删除分类"]
-          and m2 == ["→ 常用", "→ 工作", "→ AI 工具", "‹ 返回"])
+          and m2 == ["→ 工作", "→ AI 工具", "‹ 返回"])
     shot = R.shot(page, "ac017-menu-clean")
     R.check("AC-017", ok,
             "分类菜单 Esc 后右键卡片：菜单恰为 5 项 %r；「移到分类…」子菜单 %r；"
@@ -952,17 +947,18 @@ def t_ac017_menu_pollution(page, inst, R):
 @test(["AC-018"])
 def t_ac018_reserved(page, inst, R):
     reset(page, inst)
-    results = {}
-    for name in ["全部", "常用"]:
-        page.click('#catList .cat[title="%s"]' % name, button="right")
-        page.wait_for_timeout(80)
-        results[name] = (menu_hidden(page), visible_menu(page))
-        page.keyboard.press("Escape")
-        page.wait_for_timeout(30)
-    ok = all(hidden and items == [] for hidden, items in results.values())
-    R.check("AC-018", ok,
-            "右键「全部」「常用」不弹出应用内分类菜单（#menu 保持 hidden、可见项为空），无报错",
-            fail_ev="保留分类右键异常：%r" % results)
+    # 「常用」（default）只是数据落点，不再出现在胶囊条上
+    bar_names = [c["title"] for c in sidebar_state(page)["cats"]]
+    if "常用" in bar_names:
+        R.fail("AC-018", "「常用」不应出现在胶囊条：%r" % bar_names)
+        raise AssertionError("default cat visible")
+    page.click('#catList .cat[title="全部"]', button="right")
+    page.wait_for_timeout(80)
+    hidden, items = menu_hidden(page), visible_menu(page)
+    page.keyboard.press("Escape")
+    R.check("AC-018", hidden and items == [],
+            "「常用」不显示在胶囊条；右键「全部」不弹出应用内分类菜单（#menu 保持 hidden、可见项为空），无报错",
+            fail_ev="保留分类右键异常：hidden=%s items=%r" % (hidden, items))
 
 
 @test(["AC-019"])
@@ -1017,7 +1013,7 @@ def t_ac020_special_chars(page, inst, R):
     ok = (cat["name"] == name and ell["title"] == name and ell["text"] == name
           and ell["overflow"] == "ellipsis"
           and any(c["id"] == "c1" and c["name"] == name for c in after)
-          and s["cats"][2]["title"] == name)
+          and any(c["id"] == "c1" and c["title"] == name for c in s["cats"]))
     shot = R.shot(page, "ac020-special-name")
     R.check("AC-020", ok,
             "分类名「%s」完整保存、无乱码；.lbl 具备 ellipsis 截断且 title 显示全名；"
@@ -1255,10 +1251,11 @@ def t_ac039_add_all_and_multi(page, inst, R):
     counts = {c["title"]: c["num"] for c in s["cats"]}
     R.check("AC-039",
             item["cat"] == "default" and item["name"] == "probe" and "探针" not in item["name"]
-            and counts["全部"] == str(before + 1) and counts["常用"] == "1"
+            and counts["全部"] == str(before + 1) and "常用" not in counts
             and any(x["id"] == item["id"] for x in g["tiles"]),
-            "选中「全部」添加合法路径：卡片创建成功并归入「常用」，全部/常用计数 %s→%s，toast %r"
-            % (counts["全部"], counts["常用"], t["text"]),
+            "选中「全部」添加合法路径：卡片创建成功，数据归入 default（「常用」落点，界面隐藏），"
+            "全部计数 %s，toast %r"
+            % (counts["全部"], t["text"]),
             fail_ev="全部添加归类/计数不符：item=%r counts=%r grid=%r" % (item, counts, g["tiles"]))
     # 连续添加 3 条
     reset(page, inst)
@@ -1454,19 +1451,19 @@ def t_ac054_glyph_fallback(page, inst, R):
             % (status, body[:80], by_id["g5"]))
 
 
-# ================================================================ 分类侧边栏
+# ================================================================ 分类胶囊条
 @test(["AC-057"])
 def t_ac057_structure(page, inst, R):
     reset(page, inst)
     s = sidebar_state(page)
     names = [c["title"] for c in s["cats"]]
-    no_del = all(not c["hasDel"] for c in s["cats"] if c["id"] in ("all", "default"))
-    has_del = all(c["hasDel"] for c in s["cats"] if c["id"] not in ("all", "default"))
+    no_del = all(not c["hasDel"] for c in s["cats"] if c["id"] == "all")
+    has_del = all(c["hasDel"] for c in s["cats"] if c["id"] != "all")
     nums = [c["num"] for c in s["cats"]]
-    ok = names == ["全部", "常用", "工作", "AI 工具"] and no_del and has_del and nums == ["3", "0", "2", "1"]
+    ok = names == ["全部", "工作", "AI 工具"] and no_del and has_del and nums == ["3", "2", "1"]
     R.check("AC-057", ok,
-            "侧边栏顺序 %r，计数 %r；「全部」「常用」无删除按钮，自定义分类有 ×" % (names, nums),
-            fail_ev="侧边栏结构不符：names=%r nums=%r noDel=%s hasDel=%s"
+            "胶囊条顺序 %r，计数 %r；「全部」无删除按钮，自定义分类有 ×（「常用」仅作数据落点不显示）" % (names, nums),
+            fail_ev="胶囊条结构不符：names=%r nums=%r noDel=%s hasDel=%s"
                     % (names, nums, no_del, has_del))
 
 
@@ -1491,7 +1488,7 @@ def t_ac058_switch_filter(page, inst, R):
 def t_ac059_counts(page, inst, R):
     reset(page, inst)
     counts = {c["title"]: c["num"] for c in sidebar_state(page)["cats"]}
-    ok1 = counts == {"全部": "3", "常用": "0", "工作": "2", "AI 工具": "1"}
+    ok1 = counts == {"全部": "3", "工作": "2", "AI 工具": "1"}
     # 移动一张卡片（示例网址 → 工作）后计数实时更新
     page.click('#grid .tile[data-id="i3"]', button="right")
     page.wait_for_timeout(60)
@@ -1500,7 +1497,7 @@ def t_ac059_counts(page, inst, R):
     page.click('#menu button:has-text("→ 工作")')
     page.wait_for_timeout(250)
     counts2 = {c["title"]: c["num"] for c in sidebar_state(page)["cats"]}
-    ok2 = counts2 == {"全部": "3", "常用": "0", "工作": "3", "AI 工具": "0"}
+    ok2 = counts2 == {"全部": "3", "工作": "3", "AI 工具": "0"}
     R.check("AC-059", ok1 and ok2,
             "计数初始 %r；移动「示例网址」到工作后实时更新为 %r" % (counts, counts2),
             fail_ev="计数不符：初始=%r 移动后=%r" % (counts, counts2))
@@ -1534,12 +1531,12 @@ def t_ac060_delete_cat(page, inst, R):
     gone = all(c["id"] != "c2" for c in d2["cats"])
     moved = any(i["id"] == "i3" and i["cat"] == "default" for i in d2["items"])
     active = [c["title"] for c in s["cats"] if c["active"]]
-    ok = (cfm["title"] == "删除分类「AI 工具」？" and cfm["text"] == "分类下的卡片会移到「常用」。"
-          and keep and gone and moved and active == ["常用"]
-          and t["text"] == "已删除分类，卡片移到「常用」")
+    ok = (cfm["title"] == "删除分类「AI 工具」？" and cfm["text"] == "分类下的卡片会归入「全部」，不会丢失。"
+          and keep and gone and moved and active == ["全部"]
+          and t["text"] == "已删除分类，卡片归入「全部」")
     R.check("AC-060", ok,
-            "× 删除：确认框标题/正文正确；取消不动数据；确认后分类消失、卡片移入常用、自动切到常用、"
-            "toast「已删除分类，卡片移到「常用」」、已落盘并刷新后保持",
+            "× 删除：确认框标题/正文正确；取消不动数据；确认后分类消失、卡片归入「全部」（数据落点 default）、"
+            "自动切到「全部」、toast「已删除分类，卡片归入「全部」」、已落盘并刷新后保持",
             fail_ev="删除分类不符：cfm=%r keep=%s gone=%s moved=%s active=%r toast=%r"
                     % (cfm, keep, gone, moved, active, t["text"]))
     # 取消分支单独再验一次，防止误写入
@@ -1576,7 +1573,7 @@ def t_ac062_color_cycle(page, inst, R):
     ok = all(ui == rgb(disk) or (ui == "" and disk == "") for ui, disk in got)
     # 名称/计数不受影响
     s = sidebar_state(page)
-    ok = ok and s["cats"][2]["title"] == "工作" and s["cats"][2]["num"] == "2"
+    ok = ok and s["cats"][1]["title"] == "工作" and s["cats"][1]["num"] == "2"
     R.check("AC-062", ok,
             "连续 9 次「换个颜色」：UI 颜色序列 %r，数据文件 color 序列 %r（无→红→黄→绿→蓝→紫→粉→橙→无），"
             "名称/计数不变" % ([g[0] or "none" for g in got], [g[1] or "none" for g in got]),
@@ -1596,7 +1593,7 @@ def t_ac063_delete_via_menu(page, inst, R):
     ok = (cfm == "删除分类「AI 工具」？" and all(c["id"] != "c2" for c in d["cats"])
           and any(i["id"] == "i3" and i["cat"] == "default" for i in d["items"]))
     R.check("AC-063", ok,
-            "右键分类→删除分类→确认：确认文案与 × 路径一致，卡片移入常用、toast、持久化",
+            "右键分类→删除分类→确认：确认文案与 × 路径一致，卡片归入「全部」（数据落点 default）、toast、持久化",
             fail_ev="菜单删除不符：title=%r cats=%r" % (cfm, [c["id"] for c in d["cats"]]))
 
 
@@ -1606,17 +1603,17 @@ def t_ac064_cat_drag(page, inst, R):
     src = page.locator('#catList .cat[title="AI 工具"]')
     dst = page.locator('#catList .cat[title="工作"]')
     bb = dst.bounding_box()
-    src.drag_to(dst, target_position={"x": bb["width"] / 2, "y": 4})
+    src.drag_to(dst, target_position={"x": 4, "y": bb["height"] / 2})
     page.wait_for_timeout(500)
     order = [c["name"] for c in inst.data()["cats"]]
     page.reload()
     page.wait_for_selector("#catList .cat")
     page.wait_for_timeout(100)
     ui = [c["title"] for c in sidebar_state(page)["cats"]]
-    ok = order == ["常用", "AI 工具", "工作"] and ui == ["全部", "常用", "AI 工具", "工作"]
+    ok = order == ["常用", "AI 工具", "工作"] and ui == ["全部", "AI 工具", "工作"]
     R.check("AC-064", ok,
-            "拖动「AI 工具」到「工作」上半区释放：数据顺序 %r，刷新后侧边栏 %r；"
-            "「全部」「常用」位置固定" % (order, ui),
+            "拖动「AI 工具」到「工作」左半区释放：数据顺序 %r，刷新后胶囊条 %r；"
+            "「全部」位置固定，「常用」仅作数据落点不显示" % (order, ui),
             fail_ev="分类拖拽排序不符：disk=%r ui=%r" % (order, ui))
 
 
@@ -1637,45 +1634,43 @@ def t_ac065_card_to_cat(page, inst, R):
     ok = (cat == "c1" and t["text"] == "「示例网址」已移到 · 工作"
           and counts["工作"] == "3" and "示例网址" in names)
     R.check("AC-065", ok,
-            "拖动卡片「示例网址」到侧边栏「工作」：归类成功、toast「「示例网址」已移到 · 工作」、"
+            "拖动卡片「示例网址」到胶囊条「工作」：归类成功、toast「「示例网址」已移到 · 工作」、"
             "两侧计数更新、刷新后仍在工作", fail_ev="卡片拖拽归类不符：cat=%r toast=%r counts=%r names=%r"
             % (cat, t["text"], counts, names))
-    R.ok("AC-088", "同 AC-065 实测：拖动卡片到侧边栏分类归类成功、toast、计数、持久化均通过")
+    R.ok("AC-088", "同 AC-065 实测：拖动卡片到胶囊条分类归类成功、toast、计数、持久化均通过")
 
 
 @test(["AC-066", "AC-067", "AC-068"])
-def t_ac066_collapse(page, inst, R):
+def t_ac066_pillbar(page, inst, R):
+    """原「侧边栏收起」组：侧栏已改顶部胶囊条，验证胶囊布局与等价交互能力。"""
     reset(page, inst)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(150)
     s = sidebar_state(page)
-    coll_ok = s["collapsed"] and 55 <= s["width"] <= 70 and s["addWidth"] <= 70
-    only_icons = page.evaluate("""() => [...document.querySelectorAll('#catList .cat .lbl')].every(e => getComputedStyle(e).display === 'none')""")
+    grid_top = page.evaluate("() => Math.round(document.querySelector('#stage').getBoundingClientRect().top)")
+    layout_ok = (not s["hasSidebar"] and s["pillRadius"] == "999px"
+                 and 0 <= s["catbarBottom"] <= grid_top + 1)
+    # 选中态持久化：选中「工作」后刷新仍选中
+    page.click('#catList .cat[title="工作"]')
+    page.wait_for_timeout(120)
     page.reload()
     page.wait_for_selector("#catList .cat")
     page.wait_for_timeout(120)
     persisted = sidebar_state(page)
-    page.click("#collapseBtn")
-    page.wait_for_timeout(150)
-    expanded = sidebar_state(page)
-    R.check("AC-066", coll_ok and only_icons and persisted["collapsed"] and not expanded["collapsed"]
-            and 200 <= expanded["width"] <= 230,
-            "收起后宽度 %dpx、文字/计数/删除隐藏、localStorage bathub.sidebar=1；刷新后仍收起；"
-            "再点恢复 %dpx" % (s["width"], expanded["width"]),
-            fail_ev="收起/展开不符：width=%s onlyIcons=%s persisted=%s expanded=%s"
-                    % (s["width"], only_icons, persisted["collapsed"], expanded["width"]))
-    # 收起态点击筛选 + title tooltip
-    page.click("#collapseBtn")
-    page.wait_for_timeout(120)
-    page.click('#catList .cat[title="工作"]')
-    page.wait_for_timeout(120)
+    persisted_active = [c["title"] for c in persisted["cats"] if c["active"]]
+    R.check("AC-066", layout_ok and persisted_active == ["工作"]
+            and persisted["storage"].get("bathub.cat") == "c1",
+            "无侧边栏，分类为顶部胶囊条（圆角 %s、位于网格上方）；选中「工作」后 localStorage "
+            "bathub.cat=c1，刷新后选中态保持" % s["pillRadius"],
+            fail_ev="胶囊条布局/持久化不符：%r active=%r storage=%r"
+                    % ({k: s[k] for k in ("hasSidebar", "pillRadius", "catbarBottom")},
+                       persisted_active, persisted["storage"]))
+    # 点击胶囊筛选 + title tooltip
     active = [c["title"] for c in sidebar_state(page)["cats"] if c["active"]]
     names = visible_tile_names(page)
     tip = page.evaluate("() => document.querySelector('#catList .cat[data-cat=\"c1\"]').title")
     R.check("AC-067", active == ["工作"] and names == ["探针脚本", "Windows 文件夹"] and tip == "工作",
-            "收起态点击分类图标可筛选（active=工作，网格 2 项），按钮 title 提供分类名 tooltip",
-            fail_ev="收起态点击筛选不符：active=%r names=%r tip=%r" % (active, names, tip))
-    # 收起态右键菜单：换色/删除
+            "点击分类胶囊可筛选（active=工作，网格 2 项），按钮 title 提供分类名 tooltip",
+            fail_ev="胶囊点击筛选不符：active=%r names=%r tip=%r" % (active, names, tip))
+    # 胶囊右键菜单：换色/删除
     open_cat_menu(page, "工作")
     menu = visible_menu(page)
     page.click('#menu button:has-text("换个颜色")')
@@ -1689,17 +1684,14 @@ def t_ac066_collapse(page, inst, R):
     page.wait_for_timeout(100)
     ok = menu == ["重命名分类", "换个颜色", "删除分类"] and color == "rgb(210, 64, 30)" and cfm
     R.check("AC-068", ok,
-            "收起态右键分类图标：菜单三项正常；「换个颜色」生效（%s，展开后可见）；"
-            "「删除分类」弹出二次确认" % color,
-            fail_ev="收起态右键菜单不符：menu=%r color=%r confirm=%s" % (menu, color, cfm))
-    page.click("#collapseBtn")
-    page.wait_for_timeout(100)
+            "右键分类胶囊：菜单三项正常；「换个颜色」生效（%s）；「删除分类」弹出二次确认" % color,
+            fail_ev="胶囊右键菜单不符：menu=%r color=%r confirm=%s" % (menu, color, cfm))
 
 
 @test(["AC-069"])
 def t_ac069_long_name(page, inst, R):
     reset(page, inst)
-    long_name = "这是一个用于验证超长分类名称是否会被正确省略号截断且不撑破侧边栏布局的分类名称2026"
+    long_name = "这是一个用于验证超长分类名称是否会被正确省略号截断且不撑破胶囊条布局的分类名称2026"
     open_cat_rename(page)
     page.keyboard.press("Control+A")
     page.keyboard.type(long_name)
@@ -1708,34 +1700,39 @@ def t_ac069_long_name(page, inst, R):
     s = page.evaluate("""() => {
         const b = document.querySelector('#catList .cat[data-cat="c1"]');
         const l = b.querySelector('.lbl');
-        const sb = document.querySelector('#sidebar');
+        const bar = document.querySelector('#catbar');
         const list = document.querySelector('#catList');
         return {text: l.textContent, title: b.title,
                 scrollW: l.scrollWidth, clientW: l.clientWidth,
-                overflowX: getComputedStyle(list).overflowX,
-                sidebarScroll: sb.scrollWidth, sidebarClient: sb.clientWidth,
+                barOverflowX: getComputedStyle(bar).overflowX,
+                listOverflowX: getComputedStyle(list).overflowX,
+                pillW: Math.round(b.getBoundingClientRect().width),
                 ellipsis: getComputedStyle(l).textOverflow};
     }""")
     ok = (s["text"] == long_name and s["title"] == long_name
           and s["scrollW"] > s["clientW"] and s["ellipsis"] == "ellipsis"
-          and s["overflowX"] in ("hidden", "clip") and s["sidebarScroll"] <= s["sidebarClient"] + 1)
+          and s["barOverflowX"] == "auto" and s["listOverflowX"] == "visible"
+          and s["pillW"] <= 240)
     shot = R.shot(page, "ac069-long-name")
     R.check("AC-069", ok,
-            "40+ 字符分类名：.lbl 截断（scrollWidth %d > clientWidth %d，text-overflow=%s），"
-            "title 为全名，无横向滚动（sidebar %d/%d）"
-            % (s["scrollW"], s["clientW"], s["ellipsis"], s["sidebarScroll"], s["sidebarClient"]),
+            "40+ 字符分类名：胶囊 .lbl 截断（scrollWidth %d > clientWidth %d，text-overflow=%s），"
+            "title 为全名，胶囊宽 %dpx 不撑破、分类条可横向滚动（overflow-x=%s）"
+            % (s["scrollW"], s["clientW"], s["ellipsis"], s["pillW"], s["barOverflowX"]),
             shot=shot, fail_ev="超长名称展示不符：%r" % s)
 
 
 @test(["AC-070"])
 def t_ac070_ghost(page, inst, R):
     reset(page, inst)
-    page.click('#catList .cat[title="常用"]')
-    page.wait_for_timeout(120)
+    # 「常用」不再显示；用新建的空分类验证空态占位
+    open_cat_create(page)
+    page.keyboard.type("空分类")
+    page.keyboard.press("Enter")
+    page.wait_for_timeout(220)
     g = grid_state(page)
-    ok = g["ghost"] and "「常用」还空着" in g["ghost"] and not g["emptyShown"] and "移" in g["ghost"]
+    ok = g["ghost"] and "「空分类」还空着" in g["ghost"] and not g["emptyShown"] and "移" in g["ghost"]
     R.check("AC-070", ok,
-            "选中空分类「常用」：显示占位卡片 %r，不显示全屏空状态主图" % (g["ghost"] and g["ghost"].replace("\n", " ")),
+            "选中新创建的空分类：显示占位卡片 %r，不显示全屏空状态主图" % (g["ghost"] and g["ghost"].replace("\n", " ")),
             fail_ev="空分类占位不符：ghost=%r empty=%s" % (g["ghost"], g["emptyShown"]))
 
 
@@ -1755,9 +1752,9 @@ def t_ac071_delete_all_new(page, inst, R):
     page.keyboard.press("Enter")
     page.wait_for_timeout(220)
     final = [c["title"] for c in sidebar_state(page)["cats"]]
-    ok = names == ["全部", "常用"] and m["open"] and m["focused"] and final[-1] == "复活分类"
+    ok = names == ["全部"] and m["open"] and m["focused"] and final[-1] == "复活分类"
     R.check("AC-071", ok,
-            "删除全部自定义分类后仅剩「全部」「常用」；点「新建分类」仍出现输入框并成功创建「复活分类」",
+            "删除全部自定义分类后仅剩「全部」（「常用」仅作数据落点不显示）；点「新建分类」仍出现输入框并成功创建「复活分类」",
             fail_ev="删除全部分类后新建失败：names=%r modal=%r final=%r" % (names, m, final))
 
 
@@ -1987,7 +1984,7 @@ def t_ac085_movecat(page, inst, R):
     page.click('#menu button:has-text("‹ 返回")')
     page.wait_for_timeout(80)
     back = visible_menu(page)
-    ok = (sub == ["→ 常用", "→ 工作", "→ AI 工具", "‹ 返回"]
+    ok = (sub == ["→ 工作", "→ AI 工具", "‹ 返回"]
           and item["cat"] == "c1" and t["text"] == "「示例网址」已移到 · 工作"
           and counts["工作"] == "3" and counts["AI 工具"] == "0"
           and back == ["启动", "打开所在位置", "重命名", "移到分类…", "移除"])
@@ -2124,7 +2121,7 @@ def t_ac090_search(page, inst, R):
     counts = {c["title"]: c["num"] for c in sidebar_state(page)["cats"]}
     ok2 = not visible_tile_names(page) and not g["emptyShown"] and counts["全部"] == "3"
     R.check("AC-091", ok2,
-            "中文/英文/路径片段均可命中；无结果时不显示任何卡片、不显示空状态主图（%r），侧边栏计数保持 %r"
+            "中文/英文/路径片段均可命中；无结果时不显示任何卡片、不显示空状态主图（%r），胶囊条计数保持 %r"
             % (results, counts), fail_ev="无结果状态不符：empty=%s counts=%r" % (g["emptyShown"], counts))
     page.fill("#search", "")
 
@@ -2138,7 +2135,7 @@ def t_ac092_search_states(page, inst, R):
     g = grid_state(page)
     counts_after = {c["title"]: c["num"] for c in sidebar_state(page)["cats"]}
     R.check("AC-092", not visible_tile_names(page) and not g["emptyShown"] and counts_before == counts_after,
-            "不存在关键词：网格无卡片、无空状态主图、侧边栏计数不变 %r" % counts_after,
+            "不存在关键词：网格无卡片、无空状态主图、胶囊条计数不变 %r" % counts_after,
             fail_ev="空结果状态不符：empty=%s counts=%r" % (g["emptyShown"], counts_after))
     page.fill("#search", "")
     page.evaluate("() => document.activeElement.blur()")
@@ -2632,11 +2629,12 @@ def t_ac135_import_no_default(page, inst, R):
     page.wait_for_timeout(120)
     names = [c["title"] for c in sidebar_state(page)["cats"]]
     ok = bool(defaults) and defaults[0]["name"] == "常用" and d["cats"][0]["id"] == "default" \
-        and names[0] == "全部" and "常用" in names
+        and names[0] == "全部" and "常用" not in names
     if ok:
         R.ok("AC-135",
              "数据层自动化（文件对话框用测试桩）：导入缺少 default 的备份后自动补 "
-             "id=default、name=常用 分类，界面可正常使用，卡片归类正确；原生对话框列入 manual-checklist")
+             "id=default、name=常用 分类（仅作数据落点，胶囊条不显示），界面可正常使用，卡片归类正确；"
+             "原生对话框列入 manual-checklist")
     else:
         R.fail("AC-135", "缺少默认分类的导入未自动补全：cats=%r names=%r" % (d["cats"], names))
 
@@ -2758,7 +2756,7 @@ def t_ac139_english(page, inst, R):
     bad = {k: v for k, v in s.items() if isinstance(v, str) and cjk.search(v or "")}
     ok = (s["lang"] == "en" and s["search"] == "Search…" and s["catAdd"] == "New category"
           and s["cardMenu"] == ["Launch", "Open file location", "Rename", "Move to category…", "Remove"]
-          and s["moveCatMenu"] == ["→ General", "→ 工作", "→ AI 工具", "‹ Back"]
+          and s["moveCatMenu"] == ["→ 工作", "→ AI 工具", "‹ Back"]
           and s["settingsTitle"] == "Settings" and s["newCatTitle"] == "New category"
           and s["donateTitle"] == "Buy the author a coffee"
           and s["addTitle"] == "Add item" and s["tourTitle"] == "Welcome to Thunder·HUB"
@@ -2766,13 +2764,13 @@ def t_ac139_english(page, inst, R):
     shot = R.shot(page, "ac139-english")
     R.check("AC-139", ok,
             "英文界面：搜索占位 Search…、分类菜单/设置/添加/打赏/引导全部英文，设置与添加弹层无中文残留；"
-            "「移到分类…」子菜单 %r（默认分类应为 General，自定义中文名保持不翻译）" % (s["moveCatMenu"],),
+            "「移到分类…」子菜单 %r（default 已隐藏不再列出，自定义中文名保持不翻译）" % (s["moveCatMenu"],),
             shot=move_shot, fail_ev="英文界面残留/不符：moveCatMenu=%r %r"
                     % (s["moveCatMenu"], bad or s))
     names = [c["title"] for c in sidebar_state(page)["cats"]]
-    R.check("AC-140", names == ["All", "General", "工作", "AI 工具"],
-            "英文界面下「全部」=All、「常用」=General，自定义分类「工作」「AI 工具」保持原样",
-            fail_ev="默认分类英文名不符：%r" % names)
+    R.check("AC-140", names == ["All", "工作", "AI 工具"],
+            "英文界面下「全部」=All、「常用」（General）不再显示，自定义分类「工作」「AI 工具」保持原样",
+            fail_ev="英文胶囊条名称不符：%r" % names)
     page.keyboard.press("Escape")
     http_json(inst, "/api/settings", {"onboarded": True, "lang": "zh"})
 
@@ -2924,7 +2922,7 @@ def t_ac145_tour(page, inst, R):
     page.wait_for_timeout(150)
     s3 = page.evaluate("""() => {
         const hole = document.querySelector('#tourHole');
-        const side = document.querySelector('#sidebar').getBoundingClientRect();
+        const side = document.querySelector('#catbar').getBoundingClientRect();
         const hr = hole.getBoundingClientRect();
         return {title: document.querySelector('#tourTitle').textContent,
                 holeHidden: hole.hidden,
@@ -2936,7 +2934,7 @@ def t_ac145_tour(page, inst, R):
     covers_side = (hx <= sx + 16 and hy <= sy + 16 and hw >= sw - 16 and hh >= sh - 16
                    and hx <= sx + sw / 2 <= hx + hw and hy <= sy + sh / 2 <= hy + hh)
     R.check("AC-148", s3["title"] == "分好类，不乱" and not s3["holeHidden"] and covers_side,
-            "第 3 步：标题「分好类，不乱」，高亮覆盖侧边栏区域（hole %r ⊇ sidebar %r；"
+            "第 3 步：标题「分好类，不乱」，高亮覆盖顶部胶囊条区域（hole %r ⊇ catbar %r；"
             "左/上边距受视口钳制）" % (s3["hole"], s3["side"]),
             fail_ev="第 3 步不符：%r covers=%s" % (s3, covers_side))
     page.click("#tourNext")
@@ -3301,7 +3299,7 @@ def t_ac169_resilience(page, inst, R):
     wait_toast(page, "文件格式不对")
     import_err = toast_state(page)["err"]
     page.click("#settingsDone")
-    white = page.evaluate("() => !!document.querySelector('#grid') && !!document.querySelector('#sidebar') && !!document.querySelector('#titlebar')")
+    white = page.evaluate("() => !!document.querySelector('#grid') && !!document.querySelector('#catbar') && !!document.querySelector('#titlebar')")
     no_errors = not R.js_errors
     ok = icon_failed and status_ok and launch_err and import_err and white and no_errors
     R.check("AC-169", ok,
@@ -3330,7 +3328,7 @@ def t_ac170_restart_state(page, inst, R):
     src = page.locator('#catList .cat[title="AI 工具"]')
     dst = page.locator('#catList .cat[title="工作区"]')
     bb = dst.bounding_box()
-    src.drag_to(dst, target_position={"x": bb["width"] / 2, "y": 4})
+    src.drag_to(dst, target_position={"x": 4, "y": bb["height"] / 2})
     page.wait_for_timeout(400)
     # 卡片改名 + 归类 + 排序
     page.click('#grid .tile[data-id="i1"]', button="right")
@@ -3349,7 +3347,7 @@ def t_ac170_restart_state(page, inst, R):
     page.wait_for_timeout(250)
     page.locator('#grid .tile[data-id="i1"]').drag_to(page.locator('#grid .tile[data-id="i3"]'))
     page.wait_for_timeout(400)
-    # 语言、设置、侧边栏
+    # 语言、设置
     page.click("#tbLang")
     page.wait_for_timeout(200)
     page.click("#tbSettings")
@@ -3357,8 +3355,6 @@ def t_ac170_restart_state(page, inst, R):
     page.click("#swStartHidden")
     page.wait_for_timeout(220)
     page.click("#settingsDone")
-    page.click("#collapseBtn")
-    page.wait_for_timeout(150)
     before = inst.data()
     # 重启进程
     inst.restart(page)
@@ -3372,18 +3368,18 @@ def t_ac170_restart_state(page, inst, R):
     ok = (cats == [("常用", ""), ("AI 工具", ""), ("工作区", "#d2401e")]
           and items == [("Windows 文件夹", "c1"), ("示例网址", "c1"), ("探针A", "c1")]
           and d["settings"]["lang"] == "en" and d["settings"]["start_hidden"] is True
-          and s["collapsed"] and s["storage"].get("bathub.sidebar") == "1"
+          and not s["hasSidebar"] and s["pillRadius"] == "999px"
           and ui_names == ["Windows 文件夹", "示例网址", "探针A"]
           and before == d)
     if ok:
         R.manual("AC-170",
                  "无法自动验证「窗口尺寸/位置」恢复（需真实无边框窗口）；已自动验证：完成分类改名/换色/排序、"
-                 "卡片改名/归类/排序、语言切换、设置、侧边栏收起后重启 server 进程，"
-                 "全部数据与界面状态保持（cats=%r items=%r lang=%s start_hidden=%s collapsed=%s）"
-                 % (cats, items, d["settings"]["lang"], d["settings"]["start_hidden"], s["collapsed"]))
+                 "卡片改名/归类/排序、语言切换、设置后重启 server 进程，"
+                 "全部数据与胶囊条界面状态保持（cats=%r items=%r lang=%s start_hidden=%s pill=%s）"
+                 % (cats, items, d["settings"]["lang"], d["settings"]["start_hidden"], s["pillRadius"]))
     else:
-        R.fail("AC-170", "重启后状态未保持：cats=%r items=%r settings=%r collapsed=%s ui=%r"
-               % (cats, items, d["settings"], s["collapsed"], ui_names))
+        R.fail("AC-170", "重启后状态未保持：cats=%r items=%r settings=%r pill=%s ui=%r"
+               % (cats, items, d["settings"], s["pillRadius"], ui_names))
 
 
 # ================================================================ 无法自动验证项
