@@ -241,8 +241,6 @@
   const KIND_IDS = ["app", "script", "shortcut", "folder", "link"];
   const kindLabel = (k) => KIND_IDS.includes(k) ? t("kind_" + k) : t("kind_file");
 
-  const ICON_ALL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>';
-  const ICON_FOLDER = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>';
   const ICON_X = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
   /* 接口统一返回 JSON：错误响应可能带 4xx/5xx 状态码（如 /api/icon 404、
@@ -283,16 +281,16 @@
   /* ---------- 顶部胶囊分类条 ---------- */
   const renderCats = () => {
     catList.innerHTML = "";
-    const mk = (id, name, icon, isDefault, color) => {
+    const mk = (id, name, isDefault, color) => {
       const b = document.createElement("button");
       b.className = "cat" + (activeCat === id ? " active" : "");
       b.dataset.cat = id;
       b.title = name;
 
+      // 纯色小圆点：只有设置过颜色的分类才显示（CSS 隐藏无色点）
       const ic = document.createElement("span");
       ic.className = "cat-ico";
       if (color) ic.style.color = color;
-      ic.innerHTML = icon;
       const lbl = document.createElement("span");
       lbl.className = "lbl";
       lbl.textContent = name;
@@ -381,11 +379,11 @@
       return b;
     };
 
-    catList.appendChild(mk("all", t("all"), ICON_ALL, true));
+    catList.appendChild(mk("all", t("all"), true));
     // 「常用」（default）只是新卡片的默认落点，不作为分类出现在胶囊条上
     cats.forEach((c) => {
       if (c.id === "default") return;
-      catList.appendChild(mk(c.id, c.name, ICON_FOLDER, false, c.color || ""));
+      catList.appendChild(mk(c.id, c.name, false, c.color || ""));
     });
   };
 
@@ -514,6 +512,14 @@
 
   /* 新建分类：顶部胶囊条右侧「＋」，弹窗形式 */
   $("#catAddBtn").addEventListener("click", openCatCreate);
+
+  /* 滚动条隐藏后用滚轮横向滚动（竖滚轮转横滚） */
+  catList.addEventListener("wheel", (e) => {
+    if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+    if (catList.scrollWidth <= catList.clientWidth) return;
+    e.preventDefault();
+    catList.scrollLeft += e.deltaY;
+  }, { passive: false });
 
   /* 分类右键菜单：重命名 / 删除 */
   catList.addEventListener("contextmenu", (e) => {
