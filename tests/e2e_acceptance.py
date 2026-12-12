@@ -101,6 +101,11 @@ class Instance:
 
     def __init__(self):
         self.dir = Path(tempfile.mkdtemp(prefix="thunderhub-e2e-"))
+        # AC-172 用 "w" 过滤并断言只剩「Windows 文件夹」：随机目录名里含 w 时，
+        # 「探针脚本」的路径（在临时目录下）也会命中，造成约两成概率的偶发失败
+        while "w" in self.dir.name.lower():
+            shutil.rmtree(self.dir, ignore_errors=True)
+            self.dir = Path(tempfile.mkdtemp(prefix="thunderhub-e2e-"))
         shutil.copytree(ROOT / "app", self.dir / "app")
         shutil.copy2(ROOT / "server.py", self.dir / "server.py")
         shutil.copy2(ROOT / "icons.ps1", self.dir / "icons.ps1")
