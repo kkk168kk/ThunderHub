@@ -38,7 +38,7 @@
       empty_add: "添加第一个收藏",
       menu_launch: "启动", menu_folder: "打开所在位置", menu_rename: "重命名",
       menu_movecat: "移到分类…", menu_remove: "移除", menu_back: "‹ 返回",
-      add_stamp: "新收藏", add_title: "添加收藏",
+      add_title: "添加收藏",
       add_sub: "任何双击能启动的东西，都可以放进来。",
       add_name: "名称", add_name_em: "可留空，自动取文件名",
       add_name_ph: "例如：每日备份", add_path: "路径或网址",
@@ -46,7 +46,7 @@
       browse: "浏览…", cancel: "取消", confirm_add: "收入启动台",
       detect: "识别为 → ",
       err_path: "请填写路径或网址。", err_add: "添加失败，请检查路径。",
-      set_stamp: "偏好", set_title: "设置",
+      set_title: "设置",
       set_sub: "开机自启、热键、关闭行为——都听你差遣。",
       set_autostart: "开机自动启动",
       set_autostart_d: "登录 Windows 后，Thunder·HUB 自动驻留系统托盘",
@@ -80,12 +80,11 @@
       toast_hotkey_set: "热键已改为 · {combo}（重启生效）",
       toast_need_mod: "至少需要一个修饰键（Ctrl / Alt / Shift / Win）",
       donate_tip: "请我喝杯咖啡",
-      donate_stamp: "投喂", donate_title: "请作者喝杯咖啡",
+      donate_title: "请作者喝杯咖啡",
       donate_sub: "Thunder·HUB 免费，且会一直免费。如果它帮你省了点时间，欢迎自愿投喂——金额随意，一句谢谢也很好。",
       donate_qr_empty: "二维码稍后放进来 · donate-qr.png",
       donate_copy: "复制", donate_copied: "邮箱已复制",
       donate_note: "完全自愿 · 不打赏也能一直用",
-      tour_stamp: "指引",
       tour_welcome_t: "欢迎来到 Thunder·HUB",
       tour_welcome_d: "这里收纳你所有「双击就能打开」的东西——bat、程序、文件夹、网址。花 30 秒认识一下。",
       tour_add_t: "先装东西进来",
@@ -96,7 +95,6 @@
       tour_hotkey_d: "在任何界面按 {hotkey} 就能呼出 / 隐藏这个窗口。用完它会安静待在系统托盘里。",
       tour_next: "下一步", tour_prev: "上一步", tour_skip: "跳过", tour_done: "开用！",
       tour_replay: "重新观看新手指引",
-      cfm_stamp: "确认",
       cfm_remove_t: "移除「{name}」？",
       cfm_remove_d: "只是从启动台移除，不会删除电脑里的原文件。",
       cfm_cat_t: "删除分类「{name}」？",
@@ -105,7 +103,6 @@
       cat_menu_rename: "重命名分类",
       cat_menu_del: "删除分类",
       cat_menu_color: "换个颜色",
-      cat_stamp: "分类",
       cat_field_name: "分类名称",
       cat_modal_rename_sub: "改个新名字，卡片归属不变。",
       cat_modal_new_sub: "新建一个分类，之后把卡片拖进去。",
@@ -140,7 +137,7 @@
       menu_launch: "Launch", menu_folder: "Open file location",
       menu_rename: "Rename", menu_movecat: "Move to category…",
       menu_remove: "Remove", menu_back: "‹ Back",
-      add_stamp: "NEW", add_title: "Add item",
+      add_title: "Add item",
       add_sub: "Anything launchable with a double-click belongs here.",
       add_name: "Name", add_name_em: "optional — filename is used",
       add_name_ph: "e.g. Daily backup", add_path: "Path or URL",
@@ -149,7 +146,7 @@
       detect: "Detected → ",
       err_path: "Please enter a path or URL.",
       err_add: "Failed to add. Check the path.",
-      set_stamp: "PREFS", set_title: "Settings",
+      set_title: "Settings",
       set_sub: "Autostart, hotkeys, close behavior — your call.",
       set_autostart: "Launch at startup",
       set_autostart_d: "Thunder·HUB waits in the system tray when you sign in to Windows",
@@ -184,12 +181,11 @@
       toast_hotkey_set: "Hotkey set to {combo} (applies after restart)",
       toast_need_mod: "Need at least one modifier (Ctrl / Alt / Shift / Win)",
       donate_tip: "Buy me a coffee",
-      donate_stamp: "KO-FI", donate_title: "Buy the author a coffee",
+      donate_title: "Buy the author a coffee",
       donate_sub: "Thunder·HUB is free and always will be. If it saved you some time, a tip of any amount is warmly welcome — even a thank-you note counts.",
       donate_qr_empty: "QR code goes here · donate-qr.png",
       donate_copy: "Copy", donate_copied: "Email copied",
       donate_note: "Totally optional · free forever either way",
-      tour_stamp: "TOUR",
       tour_welcome_t: "Welcome to Thunder·HUB",
       tour_welcome_d: "Home for everything that opens with a double-click — bats, apps, folders, links. Take a 30-second tour.",
       tour_add_t: "Fill it up first",
@@ -200,7 +196,6 @@
       tour_hotkey_d: "Press {hotkey} anywhere to show / hide this window. When you're done it waits quietly in the system tray.",
       tour_next: "Next", tour_prev: "Back", tour_skip: "Skip", tour_done: "Let's go!",
       tour_replay: "Replay the tour",
-      cfm_stamp: "SURE?",
       cfm_remove_t: "Remove '{name}'?",
       cfm_remove_d: "Only removed from the hub — the original file stays on your computer.",
       cfm_cat_t: "Delete category '{name}'?",
@@ -209,7 +204,6 @@
       cat_menu_rename: "Rename category",
       cat_menu_del: "Delete category",
       cat_menu_color: "Recolor",
-      cat_stamp: "CATEGORY",
       cat_field_name: "Category name",
       cat_modal_rename_sub: "Pick a new name — cards stay where they are.",
       cat_modal_new_sub: "Create a category, then drag cards into it.",
@@ -426,7 +420,6 @@
   /* mode: "rename" | "new" */
   const openCatDialog = (mode, id, oldName) => {
     catEdit = { mode, id: id || null, oldName: oldName || "" };
-    $("#catModalStamp").textContent = t("cat_stamp");
     $("#catModalTitle").textContent =
       mode === "rename" ? t("cat_menu_rename") : t("new_cat");
     $("#catModalSub").textContent =
@@ -796,7 +789,6 @@
   const confirmVeil = $("#confirmVeil");
   let confirmResolve = null;
   const confirmDialog = (title, text, okLabel) => {
-    $("#confirmStamp").textContent = t("cfm_stamp");
     $("#confirmTitle").textContent = title;
     $("#confirmText").textContent = text || "";
     $("#confirmOk").textContent = okLabel || t("cfm_ok");
