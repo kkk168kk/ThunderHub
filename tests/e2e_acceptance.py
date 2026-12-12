@@ -1129,14 +1129,35 @@ def t_ac172_on_show_ready(page, inst, R):
     page.wait_for_timeout(150)
     after = page.evaluate("() => ({v: document.querySelector('#search').value})")
     names = visible_tile_names(page)
+    # 期望命中集按种子数据动态计算：探针脚本路径在 %TEMP% 随机目录下，随机后缀可能含 w
+    expected = [i["name"] for i in inst.seed["items"]
+                if "w" in i["name"].lower() or "w" in i["path"].lower()]
     shot = R.shot(page, "ac172-on-show-search")
     R.check("AC-172", s["focus"] == "search" and s["start"] == 0 and s["end"] == s["len"] and s["len"] == 2
-            and after["v"] == "w" and names == ["Windows 文件夹"],
+            and after["v"] == "w" and names == expected and "Windows 文件夹" in expected,
             "呼出后就绪：搜索框聚焦且旧关键词全选（选择区间 0~%d），直接打 w 覆盖旧词并过滤到 %r"
             % (s["len"], names),
-            shot=shot, fail_ev="呼出后就绪行为不符：%r %r" % (s, after))
+            shot=shot, fail_ev="呼出后就绪行为不符：%r %r names=%r expected=%r" % (s, after, names, expected))
     page.evaluate("""() => { const s = document.querySelector('#search');
         s.value = ''; s.dispatchEvent(new Event('input')); }""")
+
+
+@test(["AC-173"])
+def t_ac173_tab_cycle_cats(page, inst, R):
+    reset(page, inst)
+    page.evaluate("() => document.activeElement.blur()")
+    seq = []
+    for key in ["Tab", "Tab", "Tab", "Shift+Tab", "Shift+Tab"]:
+        page.keyboard.press(key)
+        page.wait_for_timeout(80)
+        seq.append(page.evaluate(
+            "() => (document.querySelector('#catList .cat.active') || {}).title || ''"))
+    stored = page.evaluate("() => localStorage.getItem('bathub.cat')")
+    shot = R.shot(page, "ac173-tab-cycle")
+    R.check("AC-173", seq == ["工作", "AI 工具", "全部", "AI 工具", "工作"] and stored == "c1",
+            "Tab 从左到右循环切换分类、Shift+Tab 反向、两端环绕：序列 %r；选中态落 localStorage=%r"
+            % (seq, stored),
+            shot=shot, fail_ev="Tab 切换分类不符：seq=%r stored=%r" % (seq, stored))
 
 
 @test(["AC-033"])
@@ -3447,7 +3468,7 @@ def md_escape(s):
 def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elapsed):
     EVID.mkdir(parents=True, exist_ok=True)
     rows = []
-    for i in range(1, 173):
+    for i in range(1, 174):
         ac = "AC-%03d" % i
         row = R.rows.get(ac)
         if row is None:
@@ -3566,7 +3587,7 @@ def write_outputs(inst, R, repo_before, repo_after, repo_meta, started_at, elaps
         for r in failed:
             rep.append("- **%s**：%s" % (r["ac"], md_escape(r["evidence"])))
         rep.append("")
-    rep.append("## 3. 逐条验收结果（AC-001～AC-172）")
+    rep.append("## 3. 逐条验收结果（AC-001～AC-173）")
     rep.append("")
     rep.append("| AC | 结果 | 证据 / 关键输出 | 截图 |")
     rep.append("| --- | --- | --- | --- |")

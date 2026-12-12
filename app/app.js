@@ -1324,7 +1324,17 @@
         !confirmVeil.hidden || !tourOverlay.hidden) {
       return;
     }
-    if (e.key === "/") {
+    if (e.key === "Tab") {
+      // Tab / Shift+Tab：从左到右 / 从右到左快速切换分类（弹层打开时不拦截，保留原生焦点切换）
+      e.preventDefault();
+      const ids = ["all", ...cats.filter((c) => c.id !== "default").map((c) => c.id)];
+      let i = ids.indexOf(activeCat);
+      if (i < 0) i = 0;
+      const next = e.shiftKey ? (i - 1 + ids.length) % ids.length : (i + 1) % ids.length;
+      setActiveCat(ids[next]);
+      const active = catList.querySelector(".cat.active");
+      if (active) active.scrollIntoView({ block: "nearest", inline: "nearest" });
+    } else if (e.key === "/") {
       e.preventDefault();
       searchInput.focus();
     } else if (e.altKey && e.key.toLowerCase() === "n") {

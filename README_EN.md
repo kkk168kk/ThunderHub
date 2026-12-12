@@ -65,6 +65,7 @@ On first run it auto-installs dependencies (`pywebview` / `pystray` / `pillow`);
 | Launch | Click a card / `Enter` launches the first search result |
 | Search | **Just start typing** (no need to click the box while the window is focused), or press `/` |
 | New category | `Alt + N` |
+| Switch category | `Tab` next / `Shift + Tab` previous (wraps around) |
 | Rename | Double-click a card name / a category name |
 | More actions | Right-click a card (open location, move to category, remove) |
 | Reorder cards | Drag cards |

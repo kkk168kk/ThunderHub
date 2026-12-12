@@ -708,6 +708,46 @@ def test_search_and_keyboard(page, inst):
     assert not st(page)["addModalOpen"]
 
 
+def test_tab_cycles_categories(page, inst):
+    """Tab 从左到右切换分类，Shift+Tab 反向，两端环绕。"""
+    reset(page, inst)
+    page.evaluate("() => document.activeElement.blur()")
+
+    def active():
+        return page.evaluate(
+            "() => (document.querySelector('#catList .cat.active') || {}).textContent || ''")
+
+    assert "全部" in active(), active()
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(80)
+    assert "工作" in active(), active()
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(80)
+    assert "AI 工具" in active(), active()
+    # 末端环绕回「全部」
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(80)
+    assert "全部" in active(), active()
+    # Shift+Tab 反向
+    page.keyboard.press("Shift+Tab")
+    page.wait_for_timeout(80)
+    assert "AI 工具" in active(), active()
+    page.keyboard.press("Shift+Tab")
+    page.wait_for_timeout(80)
+    assert "工作" in active(), active()
+    # localStorage 持久化选中态
+    assert page.evaluate("() => localStorage.getItem('bathub.cat')") == "c1"
+    # 弹层打开时不拦截 Tab（原生焦点切换，不切分类）
+    page.keyboard.press("Alt+a")
+    page.wait_for_timeout(120)
+    assert st(page)["addModalOpen"]
+    page.keyboard.press("Tab")
+    page.wait_for_timeout(80)
+    assert "工作" in active(), "弹层打开时 Tab 不应切换分类：%r" % (active(),)
+    page.keyboard.press("Escape")
+    page.wait_for_timeout(60)
+
+
 def test_pillbar_layout(page, inst):
     """原 test_sidebar_collapse_persist：侧栏移除，分类改为顶部胶囊条。"""
     reset(page, inst)
@@ -938,6 +978,7 @@ TESTS = [
     test_category_delete,
     test_recolor,
     test_search_and_keyboard,
+    test_tab_cycles_categories,
     test_pillbar_layout,
     test_language_switch,
     test_english_movecat_labels,

@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-12T14:32:49",
+  "generated_at": "2026-12-12T14:48:13",
   "command": "python tests/e2e_acceptance.py",
-  "started_at": "2026-12-12 14:30:38",
-  "duration_s": 131.5,
-  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-c6rvjn_r",
-  "base_url": "http://127.0.0.1:13641/",
+  "started_at": "2026-12-12 14:46:00",
+  "duration_s": 133.0,
+  "temp_copy": "C:\\Users\\JUNYUZ~1\\AppData\\Local\\Temp\\thunderhub-e2e-wusd3604",
+  "base_url": "http://127.0.0.1:5457/",
   "browser": "Chromium headless (Playwright), viewport 1280x800",
   "python": "3.12.5",
   "summary": {
-    "total": 172,
-    "pass": 116,
+    "total": 173,
+    "pass": 117,
     "fail": 0,
     "manual": 56
   },
@@ -17,32 +17,32 @@
   "repo_before": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
-    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
+    "README.md": "64F9A144B67B81456CB415FD99FAF4D8EB2699930CA85B99C7747836D0DD4458",
+    "README_EN.md": "AEEB5F2541D8D58A0C4A4F60893DDCBDD0FA9276563B30851DAF70B39A2C020B",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
-    "app/app.js": "B04E3B0C4CC38C0F7FB188041677482CEA16E350E09343FEDAF46D91A4A50CCA",
+    "app/app.js": "27E5064A8081CF3AF0E0AF39D8FCD4836AC1F9B26B4E3378E4DFBF7B07E5155F",
     "app/index.html": "DF41213CAC522C3E4635D113E8E88C5DD956A0DF6CC66D2CD2A9D14879762132",
     "app/style.css": "C4ACCD528D7CA0DFDD96C883C20F1D4D099065558BD9F413ECB4DD097E4FCB46",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
     "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
     "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
-    "docs/qa/acceptance-criteria.md": "3C4989558614FFB66E7D52B195AD13B96C8B93655D03177448253E9DA7748633"
+    "docs/qa/acceptance-criteria.md": "C7DE3D2DDBB0B05B71C2A8E79EB4AACD2880A89A9093310B1344CB832E0249F9"
   },
   "repo_after": {
     "server.py": "CFB967C8BE9CDF2DC5F256C194648E3202AF1676B842C9108F832AFFA853B8A3",
     "requirements.txt": "56CF6BB06F91F04AE89EFA24508E5C0750BAFFCA0ACFBA3EE63CE666E3F8BB28",
-    "README.md": "5F160BAC7CFCB4B56135EC019FF5AA578ADCA82603F89A8F2EFBAE9247F8906E",
-    "README_EN.md": "DD23B8A4E3367C478D8FE7AA423D92D0E7443141AAEBBD8300EB0CE3D7E64F90",
+    "README.md": "64F9A144B67B81456CB415FD99FAF4D8EB2699930CA85B99C7747836D0DD4458",
+    "README_EN.md": "AEEB5F2541D8D58A0C4A4F60893DDCBDD0FA9276563B30851DAF70B39A2C020B",
     "LICENSE": "D542A7DFFB2C45B5662F5970929832BEEE8211D1BA34EFE262905ADEF34F7C19",
-    "app/app.js": "B04E3B0C4CC38C0F7FB188041677482CEA16E350E09343FEDAF46D91A4A50CCA",
+    "app/app.js": "27E5064A8081CF3AF0E0AF39D8FCD4836AC1F9B26B4E3378E4DFBF7B07E5155F",
     "app/index.html": "DF41213CAC522C3E4635D113E8E88C5DD956A0DF6CC66D2CD2A9D14879762132",
     "app/style.css": "C4ACCD528D7CA0DFDD96C883C20F1D4D099065558BD9F413ECB4DD097E4FCB46",
     "app/brand-logo.png": "4CAEECCE7B9CA3A75D7425D27BD16281DE97DEE0CBEDC2198827BB1234A54B3A",
     "app/brand-mark.png": "B2FBE0D40DAE9A39F7663625D5F63C05E9D824E87300BE193545705263BDC4A2",
     "app/donate-qr.png": "16C2D5AD2424A2380CBBEC09336CCAA3AE2F458B8B00350E8CC62CC7A097B2F2",
     "icons.ps1": "E0CD348BA02C0F1E482A4FC09ACFD922284B4739DEB361D330E143D2F1C98092",
-    "docs/qa/acceptance-criteria.md": "3C4989558614FFB66E7D52B195AD13B96C8B93655D03177448253E9DA7748633"
+    "docs/qa/acceptance-criteria.md": "C7DE3D2DDBB0B05B71C2A8E79EB4AACD2880A89A9093310B1344CB832E0249F9"
   },
   "repo_changed": [],
   "repo_pollution": {
@@ -64,7 +64,7 @@
     {
       "ac": "AC-001",
       "status": "pass",
-      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 415x37；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True",
+      "evidence": "真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x37；菜单已关闭；同步耗时 2.3ms（≤200ms），open=True focus=True",
       "shot": "docs/qa/evidence/ac001-rename-expanded.png"
     },
     {
@@ -100,7 +100,7 @@
     {
       "ac": "AC-007",
       "status": "pass",
-      "evidence": "顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 420x38、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘",
+      "evidence": "顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 418x37、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘",
       "shot": "docs/qa/evidence/ac007-collapsed-rename-saved.png"
     },
     {
@@ -376,7 +376,7 @@
     {
       "ac": "AC-053",
       "status": "manual",
-      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['2dc77e79c45aaaeda9044a911102c121.png', '89be9bf79e9232bf66bef89c3dd8c891.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
+      "evidence": "无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', 'fcf1d05abf11f5e5004656ca36cad70b.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True）",
       "shot": ""
     },
     {
@@ -1090,8 +1090,14 @@
     {
       "ac": "AC-172",
       "status": "pass",
-      "evidence": "呼出后就绪：搜索框聚焦且旧关键词全选（选择区间 0~2），直接打 w 覆盖旧词并过滤到 ['Windows 文件夹']",
+      "evidence": "呼出后就绪：搜索框聚焦且旧关键词全选（选择区间 0~2），直接打 w 覆盖旧词并过滤到 ['探针脚本', 'Windows 文件夹']",
       "shot": "docs/qa/evidence/ac172-on-show-search.png"
+    },
+    {
+      "ac": "AC-173",
+      "status": "pass",
+      "evidence": "Tab 从左到右循环切换分类、Shift+Tab 反向、两端环绕：序列 ['工作', 'AI 工具', '全部', 'AI 工具', '工作']；选中态落 localStorage='c1'",
+      "shot": "docs/qa/evidence/ac173-tab-cycle.png"
     }
   ],
   "screenshots": [
@@ -1111,6 +1117,7 @@
     "docs/qa/evidence/ac031-type-to-search.png",
     "docs/qa/evidence/ac171-alt-a-add.png",
     "docs/qa/evidence/ac172-on-show-search.png",
+    "docs/qa/evidence/ac173-tab-cycle.png",
     "docs/qa/evidence/ac051-real-icon.png",
     "docs/qa/evidence/ac054-glyphs.png",
     "docs/qa/evidence/ac069-long-name.png",
