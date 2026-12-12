@@ -136,6 +136,10 @@ python tests\e2e_acceptance.py      # 端到端验收（172 条验收标准）
 测试在临时副本中执行，不会读写你程序目录里的 `launcher-data.json`。
 验收标准、测试报告与真机（真实 WebView2 窗口）验收记录见 [`docs/qa/`](docs/qa/)。
 
+## 维护交接
+
+接手维护/继续开发前先读 [`docs/HANDOVER.md`](docs/HANDOVER.md)：当前架构（新「聚焦」界面 + 老网格界面并存）、窗口/拖拽/圆角实现、测试命令、已知缺口与按 ID 回退方式。
+
 ## License
 
 [MIT](LICENSE)
