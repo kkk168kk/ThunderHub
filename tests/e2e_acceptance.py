@@ -1711,13 +1711,13 @@ def t_ac069_long_name(page, inst, R):
     }""")
     ok = (s["text"] == long_name and s["title"] == long_name
           and s["scrollW"] > s["clientW"] and s["ellipsis"] == "ellipsis"
-          and s["barOverflowX"] == "auto" and s["listOverflowX"] == "visible"
+          and s["barOverflowX"] == "visible" and s["listOverflowX"] == "auto"
           and s["pillW"] <= 240)
     shot = R.shot(page, "ac069-long-name")
     R.check("AC-069", ok,
             "40+ 字符分类名：胶囊 .lbl 截断（scrollWidth %d > clientWidth %d，text-overflow=%s），"
-            "title 为全名，胶囊宽 %dpx 不撑破、分类条可横向滚动（overflow-x=%s）"
-            % (s["scrollW"], s["clientW"], s["ellipsis"], s["pillW"], s["barOverflowX"]),
+            "title 为全名，胶囊宽 %dpx 不撑破、胶囊列表内部可横向滚动（overflow-x=%s）"
+            % (s["scrollW"], s["clientW"], s["ellipsis"], s["pillW"], s["listOverflowX"]),
             shot=shot, fail_ev="超长名称展示不符：%r" % s)
 
 

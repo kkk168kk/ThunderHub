@@ -2,14 +2,14 @@
 
 | AC | 结果 | 证据 / 关键输出 | 截图 |
 | --- | --- | --- | --- |
-| AC-001 | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x37；菜单已关闭；同步耗时 1.2ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
+| AC-001 | ✅ 通过 | 真实鼠标右键→点「重命名分类」：弹窗 #catVeil 立即出现；预填「工作」并全选、焦点在输入框；输入框 418x37；菜单已关闭；同步耗时 1.4ms（≤200ms），open=True focus=True | [ac001-rename-expanded.png](docs/qa/evidence/ac001-rename-expanded.png) |
 | AC-002 | ✅ 通过 | 逐字符键入「我的 工作 区」（含 2 个空格）后输入框值='我的 工作 区'，弹窗保持打开、焦点始终在输入框、无 toast、无重绘丢焦 | [ac002-typing-spaces.png](docs/qa/evidence/ac002-typing-spaces.png) |
 | AC-003 | ✅ 通过 | Enter 保存后分类名「我的 工作 区」，toast「分类已改名 · 我的 工作 区」，launcher-data.json 已落盘；终止并重启 server 进程后页面显示名仍为「我的 工作 区」，卡片归属/计数未变 | [ac003-save-persist.png](docs/qa/evidence/ac003-save-persist.png) |
 | AC-004 | ✅ 通过 | 点击遮罩（输入框外部）保存为「工作A」并 toast；Esc 放弃「工作B」，名称保持「工作A」且无 toast；之后点击分类筛选正常 | [ac004-outside-esc.png](docs/qa/evidence/ac004-outside-esc.png) |
 | AC-005 | ✅ 通过 | 空名 Enter/纯空格 Enter/纯空格点外部三种情况：分类名保持「工作」，无成功 toast，弹窗关闭并给出红色「分类名不能为空。」，无空名/空格名分类写入 | — |
 | AC-006 | ✅ 通过 | 连续 3 次「右键→重命名分类→输入→Enter」均立即出现弹窗并保存，最终名称「工作3」且落盘 | — |
-| AC-007 | ✅ 通过 | 顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 418x37、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
-| AC-008 | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（3.0ms ≤200ms），标题「新建分类」，输入框 420x38（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
+| AC-007 | ✅ 通过 | 顶部胶囊条（圆角 999px）上右键「工作」→重命名分类：弹出命名弹窗，输入框 420x38、预填「工作」并聚焦；输入「工作区」Enter 保存成功并落盘 | [ac007-collapsed-rename-saved.png](docs/qa/evidence/ac007-collapsed-rename-saved.png) |
+| AC-008 | ✅ 通过 | 点击底部「+ 新建分类」后同步出现命名弹窗（2.4ms ≤200ms），标题「新建分类」，输入框 420x38（≥100px 宽），自动聚焦，'catNameInput' | [ac008-new-category.png](docs/qa/evidence/ac008-new-category.png) |
 | AC-009 | ✅ 通过 | 新建「我的 分类」出现在列表末尾并成为当前选中；toast「已新建分类 · 我的 分类」；launcher-data.json 已写入；刷新后仍存在，空格/中文完整保留 | [ac009-new-category-saved.png](docs/qa/evidence/ac009-new-category-saved.png) |
 | AC-010 | ✅ 通过 | Esc / 空 Enter / 3 空格 Enter 均未创建分类（cats 数量保持 3），无「已新建分类」toast，空名给出红色提示；随后再次点击「新建分类」仍能出现输入框 | [ac010-new-cancel-empty.png](docs/qa/evidence/ac010-new-cancel-empty.png) |
 | AC-011 | ✅ 通过 | 连续新建「甲」「乙」均立即出现弹窗并成功；胶囊条顺序 ['全部', '工作', 'AI 工具', '甲', '乙']，数据文件顺序 ['常用', '工作', 'AI 工具', '甲', '乙'] | — |
@@ -54,7 +54,7 @@
 | AC-050 | ⚪ 无法自动验证 | 无法自动验证：拖拽遮罩随真实拖入/拖出的显隐需要系统级拖放。 | — |
 | AC-051 | ✅ 通过 | notepad.exe 卡片加载真实系统图标：/api/icon 返回 200 image/png（2653 字节），页面 img 自然尺寸 {'src': '/api/icon?path=C%3A%5CWindows%5CSystem32%5Cnotepad.exe', 'w': 32, 'h': 32}，缓存文件 1 个 | [ac051-real-icon.png](docs/qa/evidence/ac051-real-icon.png) |
 | AC-052 | ⚪ 无法自动验证 | 无法自动验证：真实 .lnk 快捷方式的目标程序图标需要真实快捷方式文件与系统图标提取。 | — |
-| AC-053 | ⚪ 无法自动验证 | 无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', 'e8f1aa8c1da61639dbceb13432467d48.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True） | — |
+| AC-053 | ⚪ 无法自动验证 | 无法自动验证「重启应用后直接复用缓存、无重复提取/闪烁」的观感（需真实 WebView2 窗口）；已自动验证：.icons/ 生成以路径 MD5 命名的图标缓存 ['89be9bf79e9232bf66bef89c3dd8c891.png', 'f52c0f9360f18bcb2685c96f12b0e1c8.png']（期望 89be9bf79e9232bf66bef89c3dd8c891.png），刷新后图标仍从缓存显示（True） | — |
 | AC-054 | ✅ 通过 | 文件夹/链接/脚本/普通文件/无图标 exe 回退字形：{'g1': ('文', False, None), 'g2': ('❏', False, None), 'g3': ('◈', False, None), 'g4': ('›_', False, None), 'g5': ('N', False, None)}，无破图占位 | [ac054-glyphs.png](docs/qa/evidence/ac054-glyphs.png) |
 | AC-055 | ✅ 通过 | 不存在的 exe：/api/icon 返回 HTTP 404（预期 404，F2 已修复），body b'{"ok": false}'；卡片 img 加载失败后自动移除并显示字形「N」，无浏览器破图 | — |
 | AC-056 | ⚪ 无法自动验证 | 无法自动验证：图标缓存重启复用/清空后首次加载的观感需要真实窗口观察；缓存文件与刷新后加载已由 AC-053 自动验证。 | — |
@@ -70,7 +70,7 @@
 | AC-066 | ✅ 通过 | 无侧边栏，分类为顶部胶囊条（圆角 999px、位于网格上方）；选中「工作」后 localStorage bathub.cat=c1，刷新后选中态保持 | — |
 | AC-067 | ✅ 通过 | 点击分类胶囊可筛选（active=工作，网格 2 项），按钮 title 提供分类名 tooltip | — |
 | AC-068 | ✅ 通过 | 右键分类胶囊：菜单三项正常；「换个颜色」生效（rgb(210, 64, 30)）；「删除分类」弹出二次确认 | — |
-| AC-069 | ✅ 通过 | 40+ 字符分类名：胶囊 .lbl 截断（scrollWidth 515 > clientWidth 140，text-overflow=ellipsis），title 为全名，胶囊宽 215px 不撑破、分类条可横向滚动（overflow-x=auto） | [ac069-long-name.png](docs/qa/evidence/ac069-long-name.png) |
+| AC-069 | ✅ 通过 | 40+ 字符分类名：胶囊 .lbl 截断（scrollWidth 515 > clientWidth 140，text-overflow=ellipsis），title 为全名，胶囊宽 215px 不撑破、胶囊列表内部可横向滚动（overflow-x=auto） | [ac069-long-name.png](docs/qa/evidence/ac069-long-name.png) |
 | AC-070 | ✅ 通过 | 选中新创建的空分类：显示占位卡片 '「空分类」还空着把卡片拖到上方分类胶囊，或右键卡片选「移到分类」'，不显示全屏空状态主图 | — |
 | AC-071 | ✅ 通过 | 删除全部自定义分类后仅剩「全部」（「常用」仅作数据落点不显示）；点「新建分类」仍出现输入框并成功创建「复活分类」 | — |
 | AC-072 | ✅ 通过 | P0 专项汇总：AC-001～AC-020 全部通过，用户报告的「分类重命名/新建分类不出编辑界面」已按原始复现步骤验证修复（含收起态） | — |
